@@ -1,0 +1,22 @@
+# Dépendances et runtime portable
+node_modules/
+runtime/
+
+# Données locales et données personnelles
+data/
+img/
+sauvegarde/
+tmp/
+
+# Journaux et exports locaux
+installation.log
+*.stadium.json
+Mode_emploi_STADIUM.pdf
+
+# Fichiers système et éditeurs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+

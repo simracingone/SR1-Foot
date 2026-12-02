@@ -1,0 +1,30 @@
+/* Habillage souple du module Formation et des aperçus du Studio. */
+.tactical-controls{border:1px solid #dfe7f3!important;border-radius:18px!important;background:radial-gradient(circle at 8% 0,#e7f2ff 0,transparent 28%),radial-gradient(circle at 96% 100%,#f8e6ed 0,transparent 30%),#fff!important;box-shadow:0 12px 30px #1c355215}
+.tactical-match-picker,.tactical-formation-picker{border:0!important;border-radius:15px!important;background:#ffffffd9!important;box-shadow:0 5px 18px #1c35520d}
+.tactical-match-summary{position:relative;overflow:hidden;border:1px solid #e1e8f4;border-radius:14px!important;background:linear-gradient(135deg,#f7faff,#eef3fb)!important}
+.tactical-match-summary::before{content:"";position:absolute;inset:auto -12% -70% 42%;height:130px;border-radius:50%;background:#c9d8fa55;pointer-events:none}
+.tactical-match-summary.played{border-color:#dbe3ef;background:linear-gradient(135deg,#f7f9fc,#eef1f6)!important}
+.tactical-match-summary>div,.tactical-match-summary>span,.tactical-match-summary>small{position:relative;z-index:1}
+.tactical-match-versus{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff;color:#9e3150!important;box-shadow:0 4px 12px #243a5a18}
+.tactical-match-summary>.tactical-match-score{display:grid;place-items:center;min-width:76px;padding:7px 10px;border-radius:12px;background:#17263d;color:#fff;text-align:center;box-shadow:0 6px 15px #17263d2b}
+.tactical-match-score b{font-size:19px;line-height:1}.tactical-match-score small{margin-top:4px;color:#bfccdc!important;font-size:8px!important;font-weight:800;letter-spacing:.08em}
+.tactical-match-summary>.tactical-match-score.missing{background:#fff1f3;color:#b43e55;box-shadow:none}.tactical-match-score.missing small{color:#bd6374!important}
+.tactical-field-panel{position:relative;overflow:hidden;border:0!important;border-radius:20px!important;background:radial-gradient(circle at 10% 12%,#e0ecff 0,transparent 27%),radial-gradient(circle at 90% 87%,#f8dfe8 0,transparent 24%),#f8faff!important;box-shadow:0 12px 30px #1d345014}
+.tactical-field-panel::before{content:"";position:absolute;right:-90px;top:80px;width:230px;height:230px;border:45px solid #e1e9f755;border-radius:50%;pointer-events:none}
+.tactical-field-panel>*{position:relative;z-index:1}
+.tactical-pitch{border:7px solid #ffffffdd!important;border-radius:26px!important;background:repeating-linear-gradient(0deg,#278d57 0%,#278d57 10%,#197748 10%,#197748 20%)!important;box-shadow:0 20px 42px #154a323d,0 0 0 1px #0e633a!important}
+.tactical-slot{border-radius:14px!important;backdrop-filter:blur(3px)}
+.tactical-slot.occupied{border-radius:15px!important;background:#fffffff4!important;box-shadow:0 8px 20px #0c362a55!important}
+.tactical-pitch-photo{border-radius:10px 10px 6px 6px!important}
+.tactical-bench,.tactical-roster{border:0!important;border-radius:18px!important;background:linear-gradient(155deg,#fff,#f8faff)!important;box-shadow:0 10px 28px #1d345012}
+.tactical-player{border:0!important;border-radius:13px!important;box-shadow:0 5px 15px #203b5a14!important;transition:transform .16s ease,box-shadow .16s ease}
+.tactical-player:hover{transform:translateY(-2px);box-shadow:0 10px 22px #203b5a20!important}
+.tactical-player.starter{background:linear-gradient(145deg,#eef5ff,#fff)!important}.tactical-player.bench{background:linear-gradient(145deg,#fff7e6,#fff)!important}
+.tactical-player-photo{border-radius:10px!important}
+.tactical-roster-group{border:0!important;border-left:4px solid #8a9ab1!important;border-radius:13px!important;background:#fff!important;box-shadow:0 4px 14px #223a5a0b}
+.tactical-roster-group.gk{border-left-color:#22a876!important}.tactical-roster-group.def{border-left-color:#4286e5!important}.tactical-roster-group.mid{border-left-color:#8c66d8!important}.tactical-roster-group.att{border-left-color:#da5b6d!important}
+.studio-preview-shell{padding:18px!important;border-radius:20px!important;background:radial-gradient(circle at 12% 10%,#dce8ff 0,transparent 30%),radial-gradient(circle at 92% 90%,#f7dce5 0,transparent 28%),linear-gradient(145deg,#eef2f8,#f8f9fc)!important}
+.studio-artboard{overflow:hidden!important;border-radius:16px!important;background:#f1f5fa!important;box-shadow:0 22px 52px #1729402b!important}
+.studio-template{border-radius:12px!important}.studio-template.selected{background:linear-gradient(135deg,#edf2ff,#fff2f6)!important;box-shadow:0 6px 16px #324b7912}
+@media(max-width:700px){.tactical-match-score{min-width:62px;padding:6px}.tactical-match-score b{font-size:16px}.tactical-pitch{border-width:4px!important}.studio-preview-shell{padding:8px!important}}
+

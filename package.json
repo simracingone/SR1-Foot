@@ -1,0 +1,19 @@
+{
+  "name": "sr1-foot",
+  "productName": "SR1 Foot",
+  "version": "1.0.0",
+  "description": "SR1 Foot - gestion d'equipes et de statistiques de football hors ligne",
+  "author": "Philippe Mourier",
+  "license": "UNLICENSED",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron ."
+  },
+  "dependencies": {
+    "bootstrap": "^5.3.3"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1"
+  }
+}

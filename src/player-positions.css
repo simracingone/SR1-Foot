@@ -1,0 +1,26 @@
+/* Postes FIFA / EA FC : codes lisibles, familles colorées et compatibilité tactique. */
+.match-tabs{display:none!important}
+.fifa-secondary-field{padding:10px 11px;border:1px solid #e1e8f4;border-radius:10px;background:#fff}
+.fifa-secondary-field legend{padding:0 4px}.fifa-secondary-field legend small{margin-left:5px;font-weight:500}
+.fifa-position-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px}
+.fifa-position-choice{display:grid;grid-template-columns:18px 34px minmax(0,1fr);align-items:center;gap:6px;min-height:38px;padding:5px 8px;border:1px solid #e4e9f1;border-radius:8px;background:#f8fafc;color:#44566f;cursor:pointer}
+.fifa-position-choice:hover{border-color:#aabbe0;background:#f1f5ff;color:#203a64}
+.fifa-position-choice b{display:grid;place-items:center;min-height:25px;border-radius:6px;background:#e8eef8;color:#365174;font-size:12px}
+.fifa-position-choice span{overflow:hidden;font-size:11px;line-height:1.15;text-overflow:ellipsis;white-space:nowrap}
+.fifa-position-choice.gardien b,.fifa-position-badge.gardien{background:#dff7e9;color:#158154}
+.fifa-position-choice.defenseur b,.fifa-position-badge.defenseur{background:#e5efff;color:#316bc8}
+.fifa-position-choice.milieu b,.fifa-position-badge.milieu{background:#eee7ff;color:#7650c7}
+.fifa-position-choice.attaquant b,.fifa-position-badge.attaquant{background:#ffe9ed;color:#c74862}
+.fifa-position-badge{display:inline-grid;place-items:center;min-width:31px;height:24px;padding:0 6px;border-radius:7px;background:#edf1f6;color:#5e6f87;font-size:11px;font-weight:800;line-height:1}
+.fifa-position-badge.other{background:#edf1f6;color:#718096}
+.players-portrait-image>.fifa-position-badge{position:absolute;left:8px;bottom:8px;z-index:2;box-shadow:0 3px 10px #17263d24}
+.dashboard-player-card{position:relative}.dashboard-player-card>.fifa-position-badge{position:absolute;left:5px;top:5px;min-width:26px;height:20px;padding:0 4px;font-size:9px}
+.player-position-line{display:flex;align-items:center;gap:7px;min-width:0}.player-position-line>span:last-child{overflow:hidden;color:#718096;text-overflow:ellipsis;white-space:nowrap}
+.stats-clean-player .fifa-position-badge{margin-left:auto;flex:0 0 auto}
+.team-form-intro{display:flex;align-items:center;gap:11px;padding:11px;border:1px solid #dfe7f3;border-radius:10px;background:linear-gradient(110deg,#edf4ff,#fff5f7)}
+.team-form-intro>span{display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;border-radius:10px;background:#e3ecff;font-size:20px}.team-form-intro>div{display:grid;gap:2px}.team-form-intro b{color:#28456e;font-size:14px}.team-form-intro small{color:#718096;font-size:12px}
+.tactical-slot.natural{box-shadow:0 0 0 3px #23b77b,0 8px 18px #132a2138}.tactical-slot.secondary{box-shadow:0 0 0 3px #4e82e5,0 8px 18px #172c4a38}.tactical-slot.compatible{box-shadow:0 0 0 3px #f0ad32,0 8px 18px #49341538}.tactical-slot.out{box-shadow:0 0 0 3px #df536b,0 8px 18px #4e172138}
+.fit-dot{display:inline-block;width:8px;height:8px;margin:0 3px 0 7px;border-radius:50%;background:#aeb8c7}.fit-dot.natural{background:#23b77b}.fit-dot.secondary{background:#4e82e5}.fit-dot.compatible{background:#f0ad32}.fit-dot.out{background:#df536b}
+.tactical-pitch-player small{display:grid;place-items:center;position:absolute;right:-5px;top:-5px;min-width:25px;height:20px;padding:0 4px;border-radius:6px;background:#17263d;color:#fff;font-size:9px;font-weight:800}
+@media(max-width:600px){.fifa-position-options{grid-template-columns:repeat(2,minmax(0,1fr))}.fifa-position-choice{grid-template-columns:16px 31px minmax(0,1fr);padding:4px 5px}.fifa-position-choice span{font-size:10px}}
+

@@ -1,0 +1,29 @@
+# Architecture de SR1 Foot
+
+L’application reste entièrement locale. Les données sont enregistrées en JSON dans `data/` et les images dans `img/`.
+
+## Modules principaux
+
+- `src/renderer.js` : état général, navigation, formulaires communs et tableau de bord.
+- `src/player-positions.js` : référentiel des postes FIFA, conversion des anciens postes et compatibilités.
+- `src/player-positions.css` : couleurs, badges et présentation des postes.
+- `src/export-names.js` : noms datés et uniques des PDF, PNG et sauvegardes.
+- `src/formation-studio.js` : formations, terrain, banc, glisser-déposer et Studio graphique.
+- `src/formation-design.css` : habillage du terrain, des compositions et des aperçus du Studio.
+- `src/legal-brand.css` : identité SR1 Foot et présentation des informations légales.
+- `src/best-team.js` : calcul de l’équipe type.
+- `src/stats-plus.js` : classements, connexions et forme des joueurs.
+- `src/seasons.js` : saisons et archivage par équipe.
+- `src/main.js` : accès local aux fichiers et fonctions Electron.
+
+## Séparation Club / Équipe
+
+- Un **club** contient son identité : nom, logo, ville et stade.
+- Une **équipe** référence un club par `clubId`.
+- Joueurs, rencontres, compositions et saisons référencent une équipe par `teamId`.
+- Deux équipes du même club partagent l’identité du club, mais jamais leurs statistiques ou leurs effectifs.
+
+## Modifier les postes
+
+Les codes, libellés et catégories se trouvent uniquement dans `src/player-positions.js`. Les couleurs correspondantes se trouvent dans `src/player-positions.css`.
+

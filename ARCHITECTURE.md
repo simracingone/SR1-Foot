@@ -6,6 +6,10 @@ L’application reste entièrement locale. Les données sont enregistrées en JS
 
 - `src/renderer.js` : état général, navigation, formulaires communs et tableau de bord.
 - `src/player-positions.js` : référentiel des postes FIFA, conversion des anciens postes et compatibilités.
+- `src/team-model.js` : relation clubs, équipes et joueurs multi-équipes.
+- `src/club-team-page.js` : gestion, recherche, tri et chargement des clubs et équipes.
+- `src/club-team-page.css` : présentation du module et sélecteur supérieur.
+- `src/teams.css` : présentation de la gestion des clubs et équipes.
 - `src/player-positions.css` : couleurs, badges et présentation des postes.
 - `src/export-names.js` : noms datés et uniques des PDF, PNG et sauvegardes.
 - `src/formation-studio.js` : formations, terrain, banc, glisser-déposer et Studio graphique.
@@ -13,8 +17,13 @@ L’application reste entièrement locale. Les données sont enregistrées en JS
 - `src/legal-brand.css` : identité SR1 Foot et présentation des informations légales.
 - `src/best-team.js` : calcul de l’équipe type.
 - `src/stats-plus.js` : classements, connexions et forme des joueurs.
+- `src/standings.js` : classement manuel et calculé pour chaque équipe et saison.
+- `src/standings.css` : tableau de classement, séries de résultats et saisie compacte.
 - `src/seasons.js` : saisons et archivage par équipe.
 - `src/main.js` : accès local aux fichiers et fonctions Electron.
+- `src/update-manager.js` : contrôle manuel des versions GitHub et doubles sauvegardes obligatoires.
+- `src/update-ui.js` : interface de vérification et préparation des mises à jour.
+- `src/notifications.js` : centre de notifications local de la bannière supérieure.
 
 ## Séparation Club / Équipe
 

@@ -30,6 +30,12 @@ Consultez le [guide d’installation](INSTALLATION.md) pour les instructions dé
 
 Le dépôt GitHub ne contient aucune fiche réelle, photo de joueur, sauvegarde ou donnée sportive. Au premier lancement, SR1 Foot crée localement les dossiers nécessaires. Ces informations ne sont pas envoyées automatiquement sur Internet.
 
+## Notifications et mises à jour
+
+Le bouton **Centre activité** de la barre supérieure regroupe les informations importantes de l’application. Les notifications restent enregistrées uniquement sur l’appareil.
+
+La recherche d’une nouvelle version est strictement manuelle depuis **Paramètres**. SR1 Foot ne contacte jamais GitHub en arrière-plan et n’envoie aucune donnée sportive. Lorsqu’une version est disponible, l’application exige et vérifie deux sauvegardes complètes avant d’ouvrir la page officielle : une dans le dossier `sauvegarde` du logiciel et une dans `Documents/SR1 Foot/Sauvegardes mises à jour`. Aucun fichier du programme n’est remplacé automatiquement.
+
 ## Documentation technique
 
 - [Architecture du projet](ARCHITECTURE.md)

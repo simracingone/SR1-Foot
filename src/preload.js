@@ -10,5 +10,9 @@ contextBridge.exposeInMainWorld('stadium', {
   exportPdf: defaultName => ipcRenderer.invoke('export:pdf', { defaultName }),
   exportBackup: () => ipcRenderer.invoke('backup:export'),
   selectBackup: () => ipcRenderer.invoke('backup:select'),
-  applyBackup: (token, mode) => ipcRenderer.invoke('backup:apply', { token, mode })
+  applyBackup: (token, mode) => ipcRenderer.invoke('backup:apply', { token, mode }),
+  updateInfo: () => ipcRenderer.invoke('update:info'),
+  checkUpdate: () => ipcRenderer.invoke('update:check'),
+  prepareUpdate: () => ipcRenderer.invoke('update:prepare'),
+  onNotification: callback => ipcRenderer.on('notification:add', (_event, payload) => callback(payload))
 });

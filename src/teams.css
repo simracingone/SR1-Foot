@@ -1,0 +1,65 @@
+.club-teams-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
+.club-teams-card{min-width:0;padding:12px;border:1px solid #e3e9f2;border-radius:12px;background:#f9fbfe}
+.club-teams-card.active{border-color:#9bb1ef;background:#f3f6ff;box-shadow:inset 3px 0 #536fe2}
+.club-teams-card>header{display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid #e8edf5}
+.club-teams-logo{width:46px;height:46px;flex:0 0 46px;object-fit:contain;border-radius:10px;background:#fff}
+.club-teams-card>header>div{display:grid;gap:1px;flex:1;min-width:0}.club-teams-card header small{color:#8491a4;font-size:9px;font-weight:800;letter-spacing:.08em}.club-teams-card header h3{overflow:hidden;margin:0;color:#243750;font-size:15px;text-overflow:ellipsis;white-space:nowrap}.club-teams-card header span{color:#7a899c;font-size:11px}
+.club-add-team{padding:7px 9px;border:1px solid #cad6f6;border-radius:8px;background:#edf2ff;color:#4562c6;font-size:10px;font-weight:800}
+.club-teams-list{display:grid;gap:6px;padding-top:9px}.club-team-row{display:grid;grid-template-columns:minmax(0,1fr) 32px;gap:5px}.club-team-row>button:first-child{display:flex;align-items:center;gap:8px;width:100%;min-width:0;padding:8px 9px;border:1px solid #e4e9f1;border-radius:9px;background:#fff;color:#2d405b;text-align:left}.club-team-row.active>button:first-child{border-color:#7390e8;background:#eaf0ff}.club-team-row span{display:grid;gap:2px;flex:1;min-width:0}.club-team-row b,.club-team-row small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.club-team-row b{font-size:13px}.club-team-row small{color:#79889b;font-size:10px}.club-team-row i{color:#4864ca;font-size:9px;font-style:normal;font-weight:800}.team-edit-button{border:1px solid #e1e7f0;border-radius:8px;background:#fff;color:#61738e;font-size:14px}
+.player-team-membership{padding:12px;border:1px solid #dde6f2;border-radius:11px;background:#fff}.player-club-identity{display:flex;align-items:center;gap:10px;margin-bottom:10px}.player-club-identity img,.player-club-identity span:first-child{width:38px;height:38px;flex:0 0 38px}.player-club-identity div{display:grid}.player-club-identity small{color:#7a899b;font-size:10px}.player-club-identity b{color:#2c405d;font-size:14px}.player-team-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:7px}.player-team-choice{display:flex;align-items:center;gap:8px;min-height:42px;padding:8px;border:1px solid #e1e7f0;border-radius:9px;color:#30445f}.player-team-choice:has(input:checked){border-color:#718be2;background:#edf2ff}.player-team-choice span{display:grid}.player-team-choice b{font-size:12px}.player-team-choice small{color:#7a899b;font-size:10px}
+@media(max-width:650px){.club-teams-grid{grid-template-columns:1fr}.player-team-options{grid-template-columns:1fr}}
+
+/* Fiches clubs : grille compacte, régulière et actions discrètes. */
+.club-grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))!important;gap:12px!important;align-items:stretch}
+.club-grid .entity-card{display:flex;flex-direction:column;min-height:250px;padding:14px!important}
+.club-grid .entity-card-top{min-height:76px;margin-bottom:10px!important;justify-content:center}
+.club-grid .entity-photo{width:72px;height:72px}
+.club-grid .entity-card h3{min-height:42px;margin:0;text-align:center;font-size:15px;line-height:1.35}
+.club-grid .entity-card p{min-height:0;margin:4px 0;text-align:center;font-size:12px}
+.club-grid .table-actions{justify-content:center!important;gap:5px;margin-top:auto;padding-top:12px}
+.club-grid .table-actions .action-edit,.club-grid .table-actions .action-delete{min-height:26px!important;padding:3px 6px!important;border-radius:6px;font-size:9px!important;font-weight:700}
+.club-grid .table-actions .action-edit::before{font-size:10px;margin-right:3px}
+.club-grid .table-actions .action-delete::before{font-size:12px;margin-right:2px}
+
+/* Profils joueurs : vignettes verticales régulières et commandes discrètes. */
+.players-position-groups{gap:16px!important}
+.players-position-group{overflow:hidden;padding:0!important;border:1px solid #dfe6f0!important;border-top:0!important;border-radius:13px!important;background:#fff!important;box-shadow:0 5px 18px #263a5a0a}
+.players-group-heading{min-height:48px;padding:10px 14px;border-bottom:1px solid #e6ebf2;background:linear-gradient(90deg,#f3f6fb,#fbfcfe)}
+.players-position-group[data-position="Gardien"] .players-group-heading{box-shadow:inset 4px 0 #22a876}
+.players-position-group[data-position="Défenseur"] .players-group-heading{box-shadow:inset 4px 0 #4286e5}
+.players-position-group[data-position="Milieu"] .players-group-heading{box-shadow:inset 4px 0 #8c66d8}
+.players-position-group[data-position="Attaquant"] .players-group-heading{box-shadow:inset 4px 0 #da5b6d}
+.players-group-heading h3{font-size:16px!important;font-weight:750}.players-group-heading span{padding:4px 8px;border-radius:999px;background:#fff;color:#61728a!important;font-size:10px!important;font-weight:700;box-shadow:0 1px 5px #20314d10}
+.players-position-group .players-portrait-grid{margin:0!important;padding:13px}
+.players-portrait-grid{grid-template-columns:repeat(auto-fill,minmax(158px,1fr))!important;gap:12px!important;align-items:stretch}
+.players-portrait-card{position:relative;display:flex;overflow:hidden;flex-direction:column;height:100%;padding:7px!important;border-color:#e1e7f0!important;border-radius:12px!important;background:#fff!important;box-shadow:0 4px 14px #253c5c0b!important;transition:transform .15s ease,box-shadow .15s ease}
+.players-portrait-card:hover{transform:translateY(-2px);box-shadow:0 9px 22px #253c5c18!important}
+.players-portrait-image{border-radius:9px!important;background:linear-gradient(145deg,#edf2f8,#e3eaf3)!important}
+.players-portrait{width:100%!important;max-height:none!important;aspect-ratio:3/4!important;object-fit:cover!important;object-position:center top}
+.players-portrait-info{display:flex;flex:1;flex-direction:column;align-items:center;padding:0 2px 3px}
+.players-portrait-info h3{min-height:0;margin:8px 0 2px!important;color:#182b45!important;font-size:16px!important;font-weight:750;line-height:1.2;text-align:center}
+.players-portrait-info>span{min-height:0;color:#7a899d!important;font-size:10px!important;line-height:1.25;text-align:center}
+.players-portrait-stats{width:100%;margin:7px 0 5px!important;padding:6px 5px;border-radius:8px;background:#f4f7fb;gap:6px!important;font-size:11px!important}
+.players-portrait-info .table-actions{margin-top:auto;padding-top:2px;gap:6px!important;flex-wrap:nowrap!important}
+.player-management-actions{display:flex;align-items:center;justify-content:center!important}
+.player-action{display:grid;place-items:center;width:30px;height:30px;padding:0;border-radius:8px;cursor:pointer;transition:background .15s ease,border-color .15s ease,transform .15s ease}
+.player-action:hover{transform:translateY(-1px)}
+.player-action svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.player-action-edit{border:1px solid #d5def7;background:#f2f5ff;color:#4964c6}.player-action-edit:hover,.player-action-edit:focus-visible{border-color:#aebded;background:#e8edff;color:#344fae}
+.player-action-delete{border:1px solid #efd9df;background:#fff6f7;color:#b24b62}.player-action-delete:hover,.player-action-delete:focus-visible{border-color:#e4b7c1;background:#fdebee;color:#942f47}
+.player-management-actions .action-edit::before,.player-management-actions .action-delete::before{content:none!important}
+.players-list-table td:last-child{width:90px}.players-list-table .table-actions{justify-content:flex-end;flex-wrap:nowrap}
+@media(max-width:900px){.players-portrait-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))!important}}
+@media(max-width:520px){.players-position-group .players-portrait-grid{padding:9px}.players-portrait-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}}
+
+/* Forme récente directement dans le classement des joueurs. */
+.stats-player-table th:first-child,.stats-player-table td:first-child{width:22%!important}
+.stats-player-table th:last-child,.stats-player-table td:last-child{width:18%}
+.stats-player-form{gap:3px!important;white-space:nowrap}
+.stats-player-form .player-result-dot{width:17px;height:17px;flex:0 0 17px;font-size:10px;box-shadow:inset 0 0 0 1px #ffffff42}
+.player-result-dot.empty{background:#d6dce5;color:#98a3b2}
+.stats-form-legend{display:flex;align-items:center;gap:7px;color:#6b7b90;font-size:10px}
+.stats-form-legend>span{display:inline-flex;align-items:center;gap:3px;font-weight:700}
+.stats-form-legend .player-result-dot{width:17px;height:17px;flex-basis:17px;font-size:10px}
+.stats-form-legend .panel-link{margin-left:5px}
+@media(max-width:700px){.stats-player-form{gap:2px!important}.stats-player-form .player-result-dot{width:14px;height:14px;flex-basis:14px;font-size:8px}.stats-form-legend>span{font-size:0}}

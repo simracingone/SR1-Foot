@@ -8,9 +8,9 @@ if not exist "%APP_ROOT%\node_modules\electron\dist\electron.exe" (
   pause
   exit /b 1
 )
-"%APP_ROOT%\node_modules\electron\dist\electron.exe" "%APP_ROOT%"
+"%APP_ROOT%\node_modules\electron\dist\electron.exe" .
 if errorlevel 1 (
-  echo SR1 Foot n'a pas pu demarrer. Relancez installer.bat pour reparer l'installation.
+  echo SR1 Foot n'a pas pu demarrer. Verifiez que tous les fichiers du logiciel sont presents.
   pause
   exit /b 1
 )

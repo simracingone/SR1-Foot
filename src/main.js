@@ -1,12 +1,13 @@
-const { app, BrowserWindow, ipcMain, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs/promises');
 const crypto = require('node:crypto');
+const { registerUpdateManager } = require('./update-manager');
 
 const projectRoot = app.getAppPath();
 const dataDirectory = path.join(projectRoot, 'data');
 const imageDirectory = path.join(projectRoot, 'img');
-const dataFiles = { players: 'players.json', matches: 'matches.json', clubs: 'clubs.json', settings: 'settings.json', teams: 'teams.json', formations: 'formations.json', seasons: 'seasons.json' };
+const dataFiles = { players: 'players.json', matches: 'matches.json', clubs: 'clubs.json', settings: 'settings.json', teams: 'teams.json', formations: 'formations.json', seasons: 'seasons.json', standings: 'standings.json' };
 const pendingImports = new Map();
 
 function filenameSlug(value, fallback = 'export') {
@@ -35,7 +36,7 @@ async function uniqueFilePath(requestedPath) {
 function validBundle(bundle) {
   if (!bundle || bundle.format !== 'stadium-club-transfer' || bundle.version !== 1 || !bundle.data || !Array.isArray(bundle.assets)) throw new Error('Ce fichier n’est pas une sauvegarde SR1 Foot reconnue.');
   for (const key of Object.keys(dataFiles)) if (!Array.isArray(bundle.data[key])) {
-    if (key === 'teams' || key === 'formations' || key === 'seasons') bundle.data[key] = [];
+    if (key === 'teams' || key === 'formations' || key === 'seasons' || key === 'standings') bundle.data[key] = [];
     else throw new Error(`La collection ${key} est absente ou invalide.`);
   }
   const safeAsset = /^img\/(?:club|joueurs|application)\/[\w.-]+\.(?:png|jpe?g|webp)$/i;
@@ -133,7 +134,8 @@ ipcMain.handle('backup:export', async event => {
       settings: await readCollection('settings'),
       teams: await readCollection('teams'),
       formations: await readCollection('formations'),
-      seasons: await readCollection('seasons')
+      seasons: await readCollection('seasons'),
+      standings: await readCollection('standings')
     },
     assets: await collectImageAssets()
   };
@@ -149,6 +151,7 @@ ipcMain.handle('backup:export', async event => {
   const temporary = `${destination}.tmp`;
   await fs.writeFile(temporary, `${JSON.stringify(bundle)}\n`, 'utf8');
   await fs.rename(temporary, destination);
+  event.sender.send('notification:add', { type: 'success', title: 'Sauvegarde exportée', message: `Le transfert complet a été enregistré dans ${path.basename(destination)}.`, page: 'settings' });
   return { canceled: false, filePath: destination, counts: Object.fromEntries(Object.entries(bundle.data).map(([key, value]) => [key, value.length])), images: bundle.assets.length };
 });
 
@@ -180,7 +183,7 @@ ipcMain.handle('backup:select', async event => {
   };
 });
 
-ipcMain.handle('backup:apply', async (_event, { token, mode } = {}) => {
+ipcMain.handle('backup:apply', async (event, { token, mode } = {}) => {
   if (!['merge', 'replace'].includes(mode)) throw new Error('Choisis une méthode d’importation valide.');
   const bundle = pendingImports.get(token);
   if (!bundle) throw new Error('La sélection a expiré. Choisis à nouveau le fichier de transfert.');
@@ -207,6 +210,7 @@ ipcMain.handle('backup:apply', async (_event, { token, mode } = {}) => {
     await fs.rename(temporary, destination);
   }
   pendingImports.delete(token);
+  event.sender.send('notification:add', { type: 'success', title: 'Transfert importé', message: mode === 'replace' ? 'Les données locales ont été remplacées avec succès.' : 'Les données du transfert ont été fusionnées avec succès.', page: 'settings' });
   return { counts: Object.fromEntries(Object.entries(nextData).map(([key, value]) => [key, value.length])), images: bundle.assets.length };
 });
 
@@ -237,6 +241,7 @@ ipcMain.handle('export:image', async (event, { dataUrl, defaultName = 'SR1-Foot-
   if (result.canceled || !result.filePath) return { canceled: true };
   const destination=await uniqueFilePath(result.filePath);
   await fs.writeFile(destination, bytes);
+  event.sender.send('notification:add', { type: 'success', title: 'Image créée', message: `Le fichier ${path.basename(destination)} a été enregistré.` });
   return { canceled: false, filePath: destination };
 });
 
@@ -261,6 +266,7 @@ ipcMain.handle('export:pdf', async (event, { defaultName = 'SR1-Foot-stats.pdf' 
   const pdf = await event.sender.printToPDF({ pageSize: 'A4', landscape: true, printBackground: true, marginsType: 0, preferCSSPageSize: true });
   const destination=await uniqueFilePath(result.filePath);
   await fs.writeFile(destination, pdf);
+  event.sender.send('notification:add', { type: 'success', title: 'PDF créé', message: `Le document ${path.basename(destination)} a été enregistré.` });
   return { canceled: false, filePath: destination };
 });
 
@@ -273,6 +279,7 @@ function createWindow() {
   });
   win.loadFile(path.join(__dirname, 'index.html'));
 }
+registerUpdateManager({app,ipcMain,shell,projectRoot,dataDirectory,imageDirectory,dataFiles,readCollection,collectImageAssets,fileTimestamp,filenameSlug,fs,path,crypto});
 app.whenReady().then(() => {
   createWindow();
   app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) createWindow(); });

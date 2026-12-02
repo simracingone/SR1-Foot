@@ -8,7 +8,7 @@ function exportTimestamp(value=new Date()) {
   return `${value.getFullYear()}-${pad(value.getMonth()+1)}-${pad(value.getDate())}_${pad(value.getHours())}-${pad(value.getMinutes())}-${pad(value.getSeconds())}`;
 }
 function stadiumExportName(kind, extension, detail='') {
-  const typeNames={club:'statistiques-club',results:'resultats',players:'statistiques-joueurs',coach:'classements-coach',connections:'connexions',formation:'composition',bestteam:'equipe-type',backup:'sauvegarde-complete',season:'sauvegarde-saison'};
+  const typeNames={club:'statistiques-club',results:'resultats',players:'statistiques-joueurs',coach:'classements-coach',connections:'connexions',standings:'classement-championnat',formation:'composition',bestteam:'equipe-type',backup:'sauvegarde-complete',season:'sauvegarde-saison'};
   const parts=['SR1-Foot',typeNames[kind]||kind,typeof activeTeam==='function'?activeTeam()?.name:'',typeof activeSeasonName==='function'?activeSeasonName():'',detail].filter(Boolean).map(value=>exportSlug(value));
   const suffix=String(extension||'').replace(/^\.+/,'');
   return `${parts.join('-').slice(0,150)}-${exportTimestamp()}.${suffix}`;

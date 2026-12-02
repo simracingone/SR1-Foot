@@ -11,12 +11,13 @@ SR1 Foot est une application Windows locale. Une connexion Internet est nécessa
 
 ## Installation simple sous Windows
 
-1. Sur la page GitHub du projet, cliquez sur **Code**, puis **Download ZIP**.
-2. Décompressez entièrement le fichier ZIP dans un dossier, par exemple `Documents\SR1-Foot`.
-3. Ouvrez le dossier décompressé.
-4. Double-cliquez sur `installer.bat`.
-5. Attendez le message **Installation terminée**.
-6. Double-cliquez ensuite sur `demarrer.bat`.
+1. Sur la page GitHub du projet, ouvrez **Releases** et choisissez la dernière version stable.
+2. Téléchargez l’archive du code source de cette version.
+3. Décompressez entièrement le fichier ZIP dans un dossier, par exemple `Documents\SR1-Foot`.
+4. Ouvrez le dossier décompressé.
+5. Double-cliquez sur `installer.bat`.
+6. Attendez le message **Installation terminée**.
+7. Double-cliquez ensuite sur `demarrer.bat`.
 
 Ne lancez pas l’application directement depuis l’archive ZIP : elle doit d’abord être décompressée.
 
@@ -49,4 +50,8 @@ Node.js 22 est recommandé.
 - En cas d’échec, consultez `installation.log` dans le dossier du logiciel.
 
 Les dossiers `node_modules`, `runtime` et `data` ne sont volontairement pas fournis dans le dépôt GitHub.
+
+## Mettre SR1 Foot à jour
+
+Dans **Paramètres**, la recherche de version est manuelle. Avant d’ouvrir une nouvelle release, SR1 Foot crée deux sauvegardes complètes et vérifie leur intégrité. Conservez toujours ces sauvegardes pendant l’installation de la nouvelle version. Les données personnelles ne sont jamais publiées dans le dépôt GitHub.
 

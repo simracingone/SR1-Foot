@@ -9,10 +9,10 @@ contextBridge.exposeInMainWorld('stadium', {
   exportImage: (dataUrl, defaultName) => ipcRenderer.invoke('export:image', { dataUrl, defaultName }),
   exportPdf: defaultName => ipcRenderer.invoke('export:pdf', { defaultName }),
   exportBackup: () => ipcRenderer.invoke('backup:export'),
+  backupInfo: () => ipcRenderer.invoke('backup:info'),
+  deleteBackup: name => ipcRenderer.invoke('backup:delete', name),
   selectBackup: () => ipcRenderer.invoke('backup:select'),
   applyBackup: (token, mode) => ipcRenderer.invoke('backup:apply', { token, mode }),
-  updateInfo: () => ipcRenderer.invoke('update:info'),
-  checkUpdate: () => ipcRenderer.invoke('update:check'),
-  prepareUpdate: () => ipcRenderer.invoke('update:prepare'),
+  quitApp: () => ipcRenderer.invoke('app:quit'),
   onNotification: callback => ipcRenderer.on('notification:add', (_event, payload) => callback(payload))
 });

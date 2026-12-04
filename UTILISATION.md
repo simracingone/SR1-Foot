@@ -49,6 +49,10 @@ Les tableaux de statistiques sont recalculés à partir des participants et év�
 
 Le module **Stats** rassemble les résultats, les statistiques individuelles, la forme récente et les classements du coach. Les statistiques manuelles d’une fiche joueur sont utilisées lorsqu’elles sont renseignées ; sinon SR1 Foot calcule les valeurs depuis les rencontres. Un joueur appartenant à plusieurs équipes possède des statistiques séparées selon l’équipe et la saison chargées.
 
+### Cartes FUT
+
+Le module **Cartes FUT** calcule automatiquement la note GEN et les attributs VIT, TIR, PAS, DRI, DEF et PHY à partir du poste et des statistiques. Les actions renseignées dans **Faits de match** alimentent les profils et les cartes lorsqu’une rencontre de championnat est marquée jouée avec son score final. Le coach peut définir une GEN manuelle depuis la fiche joueur ou appliquer un ajustement permanent. L’ajustement pour une seule rencontre se renseigne dans son bilan individuel. Les fonds Bronze, Argent et Or sont attribués automatiquement. Le coach choisit les fonds Bleue, Champion et Rouge dans la fiche joueur. Le bouton **Exporter en PNG** crée une image datée de la carte.
+
 ## 7. Gérer le classement de l’équipe
 
 1. Chargez l’équipe et la saison concernées.
@@ -61,7 +65,7 @@ Le classement est une présentation manuelle indépendante des rencontres enregi
 
 ## 8. Créer un PDF ou une image
 
-Le **Studio graphique** propose plusieurs modèles : statistiques du club, résultats, joueurs, connexions, composition, équipe type et classement. Choisissez un modèle, contrôlez l’aperçu puis exportez-le. Chaque fichier reçoit automatiquement un nom daté afin d’éviter d’écraser un ancien document.
+Le **Studio graphique** propose des modèles pour le club, les résultats, les joueurs, les classements, la composition et l’équipe type. Les affiches de statistiques du club et des joueurs sont au format portrait. Choisissez un modèle, contrôlez l’aperçu puis exportez-le. Chaque fichier reçoit un nom daté afin de préserver les exports précédents.
 
 ## 9. Changer de saison sans perdre l’historique
 
@@ -70,29 +74,32 @@ Créez ou chargez la saison depuis la gestion de l’équipe. Les données sont 
 ## 10. Faire une sauvegarde
 
 1. Ouvrez **Paramètres**.
-2. Cliquez sur **Exporter données + images**.
-3. Choisissez un dossier sûr, idéalement un autre disque ou une clé USB.
+2. Cliquez sur **Sauvegarder maintenant**.
+3. SR1 Foot contrôle l’espace libre, choisit un nom unique et range automatiquement la copie dans `sauvegarde\manuelles`.
+
+La sauvegarde contient toutes les collections JSON ainsi que les photos, logos et images de l’application. Aucun enregistrement automatique n’est effectué : SR1 Foot affiche seulement un rappel après sept jours. Le tableau **Historique local** présente la date et la taille de chaque copie. Une ancienne sauvegarde peut être supprimée avec le bouton corbeille, uniquement après confirmation.
 
 Pour restaurer, utilisez **Importer un transfert**, puis choisissez **Fusionner** ou **Remplacer**. Effectuez une nouvelle sauvegarde avant une opération de remplacement.
 
-## 11. Notifications et mises à jour
+## 11. Notifications et mises à jour manuelles
 
-Le bouton **Centre activité** situé en haut de l’application affiche les sauvegardes, imports, créations de PDF ou PNG et informations de mise à jour. Le nombre rouge indique les messages non lus. Ces notifications restent uniquement sur l’appareil.
+Le bouton **Centre activité** situé en haut de l’application affiche les sauvegardes, imports et créations de PDF ou PNG. Le nombre rouge indique les messages non lus. Ces notifications restent uniquement sur l’appareil.
 
-Pour rechercher une nouvelle version :
+SR1 Foot ne recherche, ne télécharge et n’installe aucune mise à jour. Pour changer de version :
 
-1. Ouvrez **Paramètres**.
-2. Cliquez sur **Vérifier les mises à jour**.
-3. Si une version existe, lisez les informations affichées.
-4. Cliquez sur **Sauvegarder et ouvrir la mise à jour**.
+1. Créez une sauvegarde depuis **Paramètres**.
+2. Fermez l’application.
+3. Ouvrez les [releases GitHub](https://github.com/simracingone/SR1-Foot/releases).
+4. Téléchargez et installez manuellement la version voulue.
+5. Redémarrez SR1 Foot et vérifiez que vos données sont présentes.
 
-SR1 Foot crée et vérifie obligatoirement deux sauvegardes complètes avant d’ouvrir la page GitHub officielle. Une copie est placée dans `sauvegarde` et l’autre dans `Documents\SR1 Foot\Sauvegardes mises à jour`. Si une sauvegarde échoue, l’accès à la mise à jour est bloqué. La vérification ne démarre jamais automatiquement et aucune donnée sportive n’est envoyée.
+L’utilisateur reste responsable de ses données et du choix de la version installée.
 
 ## Où sont enregistrées les données ?
 
 - Données JSON : dossier `data` ;
 - logos et photos : dossier `img` ;
-- exports et sauvegardes : emplacement choisi au moment de la création.
+- sauvegardes manuelles : dossier `sauvegarde\manuelles` avec nom automatique ;
 
 SR1 Foot fonctionne localement et n’envoie pas automatiquement les données sur Internet.
 

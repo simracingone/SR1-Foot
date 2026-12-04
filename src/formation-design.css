@@ -24,6 +24,29 @@
 .tactical-roster-group{border:0!important;border-left:4px solid #8a9ab1!important;border-radius:13px!important;background:#fff!important;box-shadow:0 4px 14px #223a5a0b}
 .tactical-roster-group.gk{border-left-color:#22a876!important}.tactical-roster-group.def{border-left-color:#4286e5!important}.tactical-roster-group.mid{border-left-color:#8c66d8!important}.tactical-roster-group.att{border-left-color:#da5b6d!important}
 .studio-preview-shell{padding:18px!important;border-radius:20px!important;background:radial-gradient(circle at 12% 10%,#dce8ff 0,transparent 30%),radial-gradient(circle at 92% 90%,#f7dce5 0,transparent 28%),linear-gradient(145deg,#eef2f8,#f8f9fc)!important}
+.studio-preview-shell .studio-artboard.studio-portrait { max-width: 760px !important; }
+.tactical-coach-fields { display: grid; gap: 5px; min-width: 0; }
+.tactical-coach-fields label { display: grid; gap: 4px; color: #5a6c85; font-size: 10px; font-weight: 800; }
+@media (max-width: 760px) { .tactical-coach-fields label { color: #d5deea; } }
+@media print {
+  @page studioPortrait { size: A4 portrait; margin: 0; }
+  body:has(.studio-artboard.studio-portrait) { page: studioPortrait; }
+  body:has(.studio-artboard.studio-portrait) #studio-artboard.studio-portrait {
+    display: grid !important;
+    place-items: start center;
+    width: 210mm !important;
+    height: 296mm !important;
+    max-width: 210mm !important;
+    padding: 6mm !important;
+    background: #fff !important;
+  }
+  body:has(.studio-artboard.studio-portrait) #studio-generated-preview {
+    width: auto !important;
+    height: auto !important;
+    max-width: 198mm !important;
+    max-height: 284mm !important;
+  }
+}
 .studio-artboard{overflow:hidden!important;border-radius:16px!important;background:#f1f5fa!important;box-shadow:0 22px 52px #1729402b!important}
 .studio-template{border-radius:12px!important}.studio-template.selected{background:linear-gradient(135deg,#edf2ff,#fff2f6)!important;box-shadow:0 6px 16px #324b7912}
 @media(max-width:700px){.tactical-match-score{min-width:62px;padding:6px}.tactical-match-score b{font-size:16px}.tactical-pitch{border-width:4px!important}.studio-preview-shell{padding:8px!important}}

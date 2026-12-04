@@ -1,8 +1,7 @@
-const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs/promises');
 const crypto = require('node:crypto');
-const { registerUpdateManager } = require('./update-manager');
 
 const projectRoot = app.getAppPath();
 const dataDirectory = path.join(projectRoot, 'data');
@@ -120,8 +119,47 @@ ipcMain.handle('data:write', async (_event, collection, records) => {
   return true;
 });
 
+ipcMain.handle('app:quit', () => { app.quit(); return true; });
+
+const manualBackupDirectory = path.join(projectRoot, 'sauvegarde', 'manuelles');
+
+async function availableDiskBytes(directory) {
+  try {
+    await fs.mkdir(directory, { recursive: true });
+    const stats = await fs.statfs(directory);
+    return Number(BigInt(stats.bavail) * BigInt(stats.bsize));
+  } catch {
+    return null;
+  }
+}
+
+async function listManualBackups() {
+  await fs.mkdir(manualBackupDirectory, { recursive: true });
+  const entries = await fs.readdir(manualBackupDirectory, { withFileTypes: true });
+  const backups = await Promise.all(entries
+    .filter(entry => entry.isFile() && /^SR1-Foot-.*\.stadium\.json$/i.test(entry.name))
+    .map(async entry => {
+      const stats = await fs.stat(path.join(manualBackupDirectory, entry.name));
+      return { name: entry.name, sizeBytes: stats.size, modifiedAt: stats.mtime.toISOString() };
+    }));
+  return backups.sort((left, right) => right.modifiedAt.localeCompare(left.modifiedAt));
+}
+
+ipcMain.handle('backup:info', async () => ({
+  directory: manualBackupDirectory,
+  freeBytes: await availableDiskBytes(manualBackupDirectory),
+  backups: await listManualBackups()
+}));
+
+ipcMain.handle('backup:delete', async (_event, name) => {
+  if (typeof name !== 'string' || path.basename(name) !== name || !/^SR1-Foot-.*\.stadium\.json$/i.test(name)) throw new Error('Nom de sauvegarde invalide.');
+  const destination = path.join(manualBackupDirectory, name);
+  try { await fs.unlink(destination); }
+  catch (error) { if (error.code === 'ENOENT') throw new Error('Cette sauvegarde n’existe plus.'); throw error; }
+  return { deleted: true, name, freeBytes: await availableDiskBytes(manualBackupDirectory), backups: await listManualBackups() };
+});
+
 ipcMain.handle('backup:export', async event => {
-  const owner = BrowserWindow.fromWebContents(event.sender);
   const now = new Date();
   const bundle = {
     format: 'stadium-club-transfer',
@@ -141,18 +179,16 @@ ipcMain.handle('backup:export', async event => {
   };
   const settings=bundle.data.settings[0]||{},team=bundle.data.teams.find(item=>item.id===settings.activeTeamId),seasonId=settings.activeSeasons?.[team?.id],season=bundle.data.seasons.find(item=>item.id===seasonId);
   const backupName=safeDefaultName('',`SR1-Foot-sauvegarde-${filenameSlug(team?.name,'equipe')}-${filenameSlug(season?.name,'saison-initiale')}-${fileTimestamp()}.stadium.json`,'.stadium.json');
-  const result = await dialog.showSaveDialog(owner, {
-    title: 'Exporter les données et images du club',
-    defaultPath: backupName,
-    filters: [{ name: 'Transfert SR1 Foot', extensions: ['json'] }]
-  });
-  if (result.canceled || !result.filePath) return { canceled: true };
-  const destination=await uniqueFilePath(result.filePath);
+  const bytes=Buffer.from(`${JSON.stringify(bundle)}\n`,'utf8');
+  const freeBefore=await availableDiskBytes(manualBackupDirectory),safetyMargin=50*1024*1024;
+  if(freeBefore!==null&&freeBefore<bytes.length+safetyMargin)throw new Error('Espace insuffisant pour créer la sauvegarde. Libère de la place sur le disque ou la clé USB.');
+  const destination=await uniqueFilePath(path.join(manualBackupDirectory,backupName));
   const temporary = `${destination}.tmp`;
-  await fs.writeFile(temporary, `${JSON.stringify(bundle)}\n`, 'utf8');
+  await fs.writeFile(temporary, bytes);
   await fs.rename(temporary, destination);
-  event.sender.send('notification:add', { type: 'success', title: 'Sauvegarde exportée', message: `Le transfert complet a été enregistré dans ${path.basename(destination)}.`, page: 'settings' });
-  return { canceled: false, filePath: destination, counts: Object.fromEntries(Object.entries(bundle.data).map(([key, value]) => [key, value.length])), images: bundle.assets.length };
+  const remainingBytes=freeBefore===null?null:Math.max(0,freeBefore-bytes.length),lowSpace=remainingBytes!==null&&remainingBytes<500*1024*1024;
+  event.sender.send('notification:add', { type: lowSpace?'warning':'success', title: 'Sauvegarde terminée', message: lowSpace?`La sauvegarde est créée, mais l’espace restant est faible sur ce support.`:`${path.basename(destination)} a été créé automatiquement.`, page: 'settings' });
+  return { canceled: false, filePath: destination, directory: manualBackupDirectory, sizeBytes: bytes.length, remainingBytes, lowSpace, counts: Object.fromEntries(Object.entries(bundle.data).map(([key, value]) => [key, value.length])), images: bundle.assets.length };
 });
 
 ipcMain.handle('backup:select', async event => {
@@ -273,13 +309,13 @@ ipcMain.handle('export:pdf', async (event, { defaultName = 'SR1-Foot-stats.pdf' 
 function createWindow() {
   const win = new BrowserWindow({
     width: 1440, height: 920, minWidth: 760, minHeight: 600,
+    autoHideMenuBar: false,
     backgroundColor: '#f4f6fa',
     title: 'SR1 Foot — Gestion football',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false }
   });
   win.loadFile(path.join(__dirname, 'index.html'));
 }
-registerUpdateManager({app,ipcMain,shell,projectRoot,dataDirectory,imageDirectory,dataFiles,readCollection,collectImageAssets,fileTimestamp,filenameSlug,fs,path,crypto});
 app.whenReady().then(() => {
   createWindow();
   app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) createWindow(); });

@@ -71,7 +71,9 @@ function tacticalNormalize(source) {
     else { bench.push(id); benchSet.add(id); }
   }
   const starterIds=new Set(Object.values(assignments));
-  return { matchId:source?.matchId || '', formation, assignments, benchIds:bench, participantIds:participants, coachName:source?.coachName||'', captainId:starterIds.has(source?.captainId)?source.captainId:'' };
+  return { matchId:source?.matchId || '', formation, assignments, benchIds:bench, participantIds:participants,
+    coachName:source?.coachName||'', coachPlayerId:validIds.has(source?.coachPlayerId)?source.coachPlayerId:'',
+    captainId:starterIds.has(source?.captainId)?source.captainId:'' };
 }
 function tacticalSync() {
   composition.participantIds = [...new Set([...Object.values(composition.assignments || {}), ...(composition.benchIds || [])])];
@@ -129,10 +131,20 @@ function tacticalMatchPicker() {
 function tacticalFormationPicker() {
   return `<div class="tactical-formation-picker"><div class="tactical-control-title"><span class="tactical-control-icon formation-icon">▦</span><div><span class="panel-label">SCHÉMA TACTIQUE</span><h2>Formation</h2></div></div><details class="tactical-formation-menu"><summary><span>${tacticalMiniPitch(composition.formation)}<span><b>${esc(composition.formation)}</b><small>${Object.keys(composition.assignments).length} / 11 titulaires · Choisir une formation</small></span></span><i>⌄</i></summary><div class="tactical-formation-options" role="group" aria-label="Choisir une formation">${Object.keys(tacticalSystems).map(system=>`<button type="button" class="tactical-formation-option ${system===composition.formation?'selected':''}" data-tactical-system="${system}" aria-pressed="${system===composition.formation}">${tacticalMiniPitch(system)}<b>${system}</b></button>`).join('')}</div></details><p>Ouvre le choix pour comparer les formations sur le terrain.</p></div>`;
 }
+function tacticalCoachName(item) {
+  const player = state.players.find(record => record.id === item.coachPlayerId);
+  return player ? label(player) : (item.coachName || '').trim();
+}
+
 function tacticalStaffPicker(){
   const starters=Object.values(composition.assignments||{}).map(id=>state.players.find(player=>player.id===id)).filter(Boolean).sort((a,b)=>label(a).localeCompare(label(b),'fr'));
   const captain=starters.find(player=>player.id===composition.captainId);
-  return `<div class="tactical-staff-picker"><div class="tactical-staff-title"><span>★</span><div><span class="panel-label">ENCADREMENT & LEADERSHIP</span><h2>Coach et capitaine</h2></div></div><label><span>Coach</span><input name="tactical-coach" value="${esc(composition.coachName||'')}" placeholder="Nom du coach"></label><label><span>Capitaine</span><select name="tactical-captain"><option value="">Choisir parmi les titulaires</option>${starters.map(player=>`<option value="${esc(player.id)}" ${composition.captainId===player.id?'selected':''}>${esc(label(player))} · ${esc(primaryPosition(player)||'Poste à définir')}</option>`).join('')}</select></label><div class="tactical-leadership-preview"><span class="leadership-coach">COACH <b>${esc(composition.coachName||'À définir')}</b></span><span class="leadership-captain"><i>C</i> <b>${esc(captain?label(captain):'À choisir')}</b></span></div></div>`;
+  const coaches = roster().slice().sort((a,b)=>label(a).localeCompare(label(b),'fr'));
+  return `<div class="tactical-staff-picker"><div class="tactical-staff-title"><span>★</span><div><span class="panel-label">ENCADREMENT & LEADERSHIP</span><h2>Coach et capitaine</h2></div></div>
+    <div class="tactical-coach-fields"><label><span>Coach</span><select name="tactical-coach-player"><option value="">Saisir un nom</option>${coaches.map(player=>`<option value="${esc(player.id)}" ${composition.coachPlayerId===player.id?'selected':''}>${esc(label(player))} · ${esc(primaryPosition(player)||'—')}</option>`).join('')}</select></label>
+    ${composition.coachPlayerId ? '' : `<label><span class="visually-hidden">Nom du coach</span><input name="tactical-coach" value="${esc(composition.coachName||'')}" placeholder="Nom du coach"></label>`}</div>
+    <label><span>Capitaine</span><select name="tactical-captain"><option value="">Choisir parmi les titulaires</option>${starters.map(player=>`<option value="${esc(player.id)}" ${composition.captainId===player.id?'selected':''}>${esc(label(player))} · ${esc(primaryPosition(player)||'Poste à définir')}</option>`).join('')}</select></label>
+    <div class="tactical-leadership-preview"><span class="leadership-coach">${composition.coachPlayerId ? 'JOUEUR-COACH' : 'COACH'} <b>${esc(tacticalCoachName(composition)||'À définir')}</b></span><span class="leadership-captain"><i>C</i> <b>${esc(captain?label(captain):'À choisir')}</b></span></div></div>`;
 }
 function formationEditor() {
   tacticalEnsure();
@@ -159,7 +171,8 @@ async function studioCreateSvg(layout, selectedFormation) {
   const imagePaths=new Set([...state.clubs.map(c=>c.logo),...roster().map(p=>p.photo)].filter(Boolean));
   const assets=new Map(await Promise.all([...imagePaths].map(async path=>[path,await studioAsset(path)])));
   const picture=(path,x,y,w,h,initials,align='xMidYMid')=>assets.get(path)?`<image href="${svgEscape(assets.get(path))}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="${align} slice"/>`:`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#e9eef8"/>${text(x+w/2,y+h/2+5,initials||'FC',16,'#536989',700,'middle')}`;
-  const active=club(ownClub()),title={club:'STATISTIQUES DU CLUB',results:'RÉSULTATS DES RENCONTRES',players:'STATISTIQUES DES JOUEURS',coach:'CLASSEMENTS DU COACH',connections:'CONNEXIONS ENTRE JOUEURS',standings:'CLASSEMENT DU CHAMPIONNAT',formation:'COMPOSITION D’ÉQUIPE',bestteam:'ÉQUIPE TYPE'}[layout]||'SR1 FOOT';
+  if (layout === 'club' || layout === 'players') return studioStatsPoster(layout, { text, fit, picture });
+  const active=club(ownClub()),title={club:'STATISTIQUES DU CLUB',results:'RÉSULTATS DES RENCONTRES',players:'STATISTIQUES DES JOUEURS',coach:'CLASSEMENTS DU COACH',standings:'CLASSEMENT DU CHAMPIONNAT',formation:'COMPOSITION D’ÉQUIPE',bestteam:'ÉQUIPE TYPE'}[layout]||'SR1 FOOT';
   const banner=`<rect width="1600" height="120" fill="${navy}"/><rect width="1600" height="7" fill="${accent}"/>${picture(active?.logo,42,24,66,66,'FC')}${text(126,55,fit(active?.name||activeTeam()?.name||'Équipe',42),27,'#fff',700)}${text(126,86,title,16,'#c7d4e4',600)}${text(1550,54,fit(activeTeam()?.name||'',35),19,'#fff',600,'end')}${text(1550,82,fit(activeSeasonName(),35),14,'#c7d4e4',500,'end')}`;
   let body='',height=1100;
   if (layout==='coach') {
@@ -175,9 +188,7 @@ async function studioCreateSvg(layout, selectedFormation) {
           const y=top+76+index*rowHeight,p=entry.player,name=entry.name||label(p),initial=(label(p)||'?').slice(0,2).toUpperCase();
           const value=String(entry.value),valueWidth=Math.max(50,Math.min(118,value.length*8+20));
           body+=`${index?`<line x1="${x+15}" y1="${y-4}" x2="${x+cardWidth-15}" y2="${y-4}" stroke="#edf1f6"/>`:''}${picture(p.photo,x+16,y,33,45,initial,'xMidYMin')}`;
-          let nameX=x+60;
-          if(entry.secondPlayer){body+=picture(entry.secondPlayer.photo,x+53,y,33,45,(label(entry.secondPlayer)||'?').slice(0,2).toUpperCase(),'xMidYMin');nameX=x+96;}
-          const maxName=entry.secondPlayer?23:27;
+          const nameX = x + 60, maxName = 27;
           const detailParts=entry.detail.split(' · '),detailLines=[''];
           for(const part of detailParts){const last=detailLines.length-1,joined=detailLines[last]?`${detailLines[last]} · ${part}`:part;if(joined.length>37&&detailLines[last])detailLines.push(part);else detailLines[last]=joined;}
           body+=`${text(nameX,y+14,fit(name,maxName),14,ink,700)}${detailLines.slice(0,2).map((line,i)=>text(nameX,y+30+i*13,fit(line,37),10,muted,500)).join('')}<rect x="${x+cardWidth-valueWidth-15}" y="${y+8}" width="${valueWidth}" height="29" rx="7" fill="#edf2ff"/>${text(x+cardWidth-valueWidth/2-15,y+28,value,13,'#4564c8',700,'middle')}`;
@@ -185,19 +196,7 @@ async function studioCreateSvg(layout, selectedFormation) {
         columnHeights[column]=top+cardHeight+gap;
     });
     height=Math.max(...columnHeights)+55;
-    body+=text(60,height-22,'Connexions calculées sur les passes saisies par rencontre · Statistiques de l’équipe et de la saison actives',12,muted);
-  } else if (layout==='connections') {
-    const connections=statsConnections();
-    const rowHeight=112, gridY=262, rows=Math.max(1,Math.ceil(connections.length/2));
-    height=Math.max(720,gridY+rows*rowHeight+100);
-    body+=`<rect x="55" y="150" width="1490" height="${height-205}" rx="18" fill="#fff" stroke="#e0e7f1"/>${text(85,199,'TOP CONNEXIONS',23,ink,750)}${text(85,230,'Passeur → buteur · buts enregistrés dans les rencontres',16,muted,500)}${text(1510,200,`${connections.length} duo${connections.length===1?'':'s'}`,16,'#5368c9',700,'end')}`;
-    if(!connections.length)body+=`${text(85,310,'Aucune connexion enregistrée pour cette saison.',19,muted,600)}${text(85,340,'Ajoute un passeur et un buteur à un but dans une rencontre jouée.',15,muted,500)}`;
-    connections.forEach((pair,index)=>{
-      const x=75+(index%2)*735,y=gridY+Math.floor(index/2)*rowHeight;
-      const assist=pair.assister,scorer=pair.scorer;
-      body+=`<rect x="${x}" y="${y}" width="715" height="96" rx="13" fill="${index%4<2?'#f4f7ff':'#f8f6ff'}" stroke="#e3eaf5"/><rect x="${x}" y="${y}" width="5" height="96" rx="2" fill="${index%2?'#9369d8':'#5375dc'}"/>${picture(assist.photo,x+16,y+11,54,72,(label(assist)||'?').slice(0,2).toUpperCase(),'xMidYMin')}${text(x+83,y+39,fit(label(assist),18),16,ink,700)}${text(x+83,y+62,'PASSEUR',11,muted,700)}${text(x+268,y+54,'→',27,'#8564cb',700,'middle')}${picture(scorer.photo,x+305,y+11,54,72,(label(scorer)||'?').slice(0,2).toUpperCase(),'xMidYMin')}${text(x+372,y+39,fit(label(scorer),18),16,ink,700)}${text(x+372,y+62,'BUTEUR',11,muted,700)}<rect x="${x+610}" y="${y+24}" width="78" height="46" rx="10" fill="#e5edff"/>${text(x+649,y+54,pair.goals,21,'#4564c8',800,'middle')}`;
-    });
-    body+=text(85,height-72,'Classement calculé sur les buts avec passeur renseigné. Les valeurs manuelles individuelles ne créent pas de duo.',13,muted,500);
+    body+=text(60,height-22,'Statistiques de la saison active',12,muted);
   } else if (layout==='standings') {
     const record=standingRecord(false),rows=standingRows(record||{rows:[]}),rowHeight=58,top=270;
     height=Math.max(780,top+Math.max(1,rows.length)*rowHeight+100);
@@ -213,7 +212,7 @@ async function studioCreateSvg(layout, selectedFormation) {
     const slots=tacticalSlots(item.formation),match=state.matches.find(m=>m.id===item.matchId);
     const bench=best?[...best.starters].sort((a,b)=>positions.indexOf(a.selectedRole)-positions.indexOf(b.selectedRole)||b.points-a.points).map(entry=>entry.player):item.benchIds.map(id=>state.players.find(p=>p.id===id)).filter(Boolean);
     const starters=slots.filter(slot=>state.players.some(p=>p.id===item.assignments[slot.id]));
-    const captain=state.players.find(player=>player.id===item.captainId),coachName=item.coachName||'';
+    const captain=state.players.find(player=>player.id===item.captainId),coachName=tacticalCoachName(item);
     const home=club(match?.homeClubId),away=club(match?.awayClubId);
     const field={x:55,y:175,w:850,h:920},scoreKnown=Number.isInteger(match?.homeScore)&&Number.isInteger(match?.awayScore),played=match?.status==='played';
     height=Math.max(1240,780+Math.max(bench.length,1)*68);
@@ -238,39 +237,27 @@ async function studioCreateSvg(layout, selectedFormation) {
     if(!bench.length)body+=text(958,735,best?'Aucune statistique disponible.':'Aucun remplaçant sélectionné.',14,muted);
     bench.forEach((p,i)=>{const x=958,y=720+i*68,pick=best?.starters.find(entry=>entry.player.id===p.id),role=pick?.selectedRole||primaryPosition(p)||'—',roleColor={Gardien:'#20a873','Défenseur':'#4388e6','Milieu':'#8964da','Attaquant':'#e45d70'}[playerCategory(p)]||'#8392a8';body+=`<rect x="958" y="${y-4}" width="552" height="62" rx="14" fill="${i%2?'#fff':'#f6f8fc'}" stroke="#e8edf5"/><rect x="958" y="${y-4}" width="5" height="62" rx="3" fill="${roleColor}"/>${picture(p.photo,x+12,y,42,54,(label(p)||'?').slice(0,2).toUpperCase(),'xMidYMin')}${text(x+66,y+23,fit(label(p),27),15,ink,700)}${text(x+66,y+44,role,11,roleColor,750)}${pick?text(1490,y+29,`${Number(pick.points.toFixed(2))} pts`,14,'#405ccc',700,'end'):''}`;});
   } else {
-    const totals=stats(), matches=fixtures().filter(m=>m.status==='played');
-    const players=roster().sort((a,b)=>
-      Number(isGoalkeeper(b))-Number(isGoalkeeper(a)) ||
-      totals.get(b.id).goals-totals.get(a.id).goals ||
-      totals.get(b.id).assists-totals.get(a.id).assists ||
-      label(a).localeCompare(label(b),'fr')
-    );
-    const list=layout==='results'?[]:players;
-    const leftWidth=layout==='club'?750:1490, rightX=layout==='club'?825:55;
-    const matchRows=layout==='players'?[]:matches;
-    const rowHeight=52, listHeight=135+Math.max(1,list.length)*rowHeight, matchHeight=135+Math.max(1,matchRows.length)*rowHeight;
-    height=Math.max(700,190+Math.max(layout==='club'?matchHeight:0,layout==='club'?listHeight:layout==='results'?matchHeight:listHeight)+50);
-    if(layout!=='players'){
-      body+=`<rect x="55" y="155" width="${leftWidth}" height="${matchHeight}" rx="14" fill="#fff" stroke="#e0e7f1"/>${text(80,192,'MATCHS JOUÉS',21,ink,700)}`;
-      matchRows.forEach((m,i)=>{const y=245+i*rowHeight,a=club(m.homeClubId),b=club(m.awayClubId),score=Number.isInteger(m.homeScore)&&Number.isInteger(m.awayScore)?`${m.homeScore} – ${m.awayScore}`:'— – —';body+=`<rect x="68" y="${y-31}" width="${leftWidth-26}" height="${rowHeight}" fill="${i%2?'#fff':'#f6f8fc'}"/>${picture(a?.logo,80,y-25,32,32,'FC')}${text(120,y-4,fit(a?.name||'Club',layout==='club'?20:35),14,ink,600)}${text(55+leftWidth/2,y-4,score,16,accent,700,'middle')}${text(55+leftWidth-53,y-4,fit(b?.name||'Club',layout==='club'?20:35),14,ink,600,'end')}${picture(b?.logo,55+leftWidth-43,y-25,32,32,'FC')}`;});
-      if(!matchRows.length)body+=text(80,245,'Aucune rencontre jouée.',15,muted);
-    }
-    if(layout!=='results'){
-      const w=layout==='club'?720:1490;
-      body+=`<rect x="${rightX}" y="155" width="${w}" height="${listHeight}" rx="14" fill="#fff" stroke="#e0e7f1"/>${text(rightX+25,192,'EFFECTIF · STATISTIQUES',21,ink,700)}${text(rightX+w*.55,225,'MATCHS',12,muted,700,'middle')}${text(rightX+w*.68,225,'BUTS',12,muted,700,'middle')}${text(rightX+w*.81,225,'PASSES',12,muted,700,'middle')}${text(rightX+w*.94,225,'CARTONS J / R / B',11,muted,700,'middle')}`;
-      list.forEach((p,i)=>{const y=245+i*rowHeight,s=totals.get(p.id);body+=`<rect x="${rightX+13}" y="${y-16}" width="${w-26}" height="${rowHeight}" fill="${i%2?'#fff':'#f6f8fc'}"/>${picture(p.photo,rightX+22,y-12,32,40,(label(p)||'?').slice(0,2).toUpperCase())}${text(rightX+64,y+12,fit(label(p),22),14,ink,700)}${text(rightX+w*.55,y+12,s.matchesPlayed,15,ink,600,'middle')}${text(rightX+w*.68,y+12,s.goals,15,ink,600,'middle')}${text(rightX+w*.81,y+12,s.assists,15,ink,600,'middle')}${text(rightX+w*.94,y+12,`${s.yellowCards} / ${s.redCards} / ${s.whiteCards}`,14,ink,600,'middle')}`;});
-      if(!list.length)body+=text(rightX+25,260,'Aucun joueur enregistré.',15,muted);
-    }
+    const matches = fixtures().filter(match => match.status === 'played');
+    const rowHeight = 52, matchHeight = 100 + Math.max(1, matches.length) * rowHeight;
+    height = Math.max(700, 205 + matchHeight);
+    body += `<rect x="55" y="155" width="1490" height="${matchHeight}" rx="14" fill="#fff" stroke="#e0e7f1"/>${text(80, 196, 'MATCHS JOUÉS', 21, ink, 700)}`;
+    if (!matches.length) body += text(80, 245, 'Aucune rencontre jouée.', 15, muted);
+    matches.forEach((match, index) => {
+      const row = 215 + index * rowHeight, home = club(match.homeClubId), away = club(match.awayClubId);
+      const score = matchHasScore(match) ? `${match.homeScore} – ${match.awayScore}` : '—';
+      body += `<rect x="70" y="${row}" width="1460" height="${rowHeight}" fill="${index % 2 ? '#fff' : '#f6f8fc'}"/>${picture(home?.logo, 82, row + 10, 32, 32, 'FC')}${text(128, row + 32, fit(home?.name || 'Club', 35), 16, ink, 700)}${text(800, row + 33, score, 19, accent, 800, 'middle')}${text(1473, row + 32, fit(away?.name || 'Club', 35), 16, ink, 700, 'end')}${picture(away?.logo, 1485, row + 10, 32, 32, 'FC')}`;
+    });
   }
   const defs=`<defs><linearGradient id="pitchGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#23915a"/><stop offset=".52" stop-color="#176f47"/><stop offset="1" stop-color="#0f5a3b"/></linearGradient><linearGradient id="headerGradient" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#17263d"/><stop offset=".58" stop-color="#243d61"/><stop offset="1" stop-color="#9c2346"/></linearGradient><linearGradient id="formationGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef2ff"/><stop offset="1" stop-color="#f8eaf0"/></linearGradient><filter id="softShadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#1b2c46" flood-opacity=".18"/></filter><filter id="cardShadow" x="-35%" y="-25%" width="170%" height="170%"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#102d24" flood-opacity=".38"/></filter></defs>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${defs}<rect width="${width}" height="${height}" fill="#f1f5fa"/>${banner}${body}</svg>`;
 }
 function studioEditor() {
   studioImageUrl = '';
-  const templates=[['club','📊','Statistiques du club','Résultats et effectif'],['standings','🏅','Classement du championnat','Tableau manuel de l’équipe active'],['coach','🏆','Classements du coach','Gardiens, postes et performances'],['bestteam','⭐','Équipe type','Proposition calculée pour la saison'],['results','📅','Résultats des matchs','Scores de la saison'],['players','⚽','Statistiques des joueurs','Matchs, buts, passes et cartons'],['connections','🔗','Connexions entre joueurs','Duos passeur et buteur'],['formation','📋','Composition d’équipe','Terrain et banc de touche']];
+  const templates=[['club','📊','Statistiques du club','Résultats et effectif'],['standings','🏅','Classement du championnat','Tableau manuel de l’équipe active'],['coach','🏆','Classements du coach','Gardiens, postes et performances'],['bestteam','⭐','Équipe type','Proposition calculée pour la saison'],['results','📅','Résultats des matchs','Scores de la saison'],['players','⚽','Statistiques des joueurs','Matchs, buts, passes et cartons'],['formation','📋','Composition d’équipe','Terrain et banc de touche']];
   const formations=state.formations.filter(item=>item.teamId===activeTeam()?.id && (item.seasonId||'')===activeSeasonId());
   if (!formations.some(item=>item.id===studioCompositionId)) studioCompositionId=formations[0]?.id||'';
   const selected=templates.find(item=>item[0]===studioLayout)||templates[0];
+  studioLayout = selected[0];
   const generation=++studioGeneration;
   Promise.resolve().then(async()=>{
     try {
@@ -280,16 +267,17 @@ function studioEditor() {
       const preview=document.getElementById('studio-generated-preview');if(preview)preview.src=studioImageUrl;
     } catch(error) { console.error(error);message('Impossible de préparer l’aperçu.'); }
   });
-  return `${header('Studio <span>graphique.</span>','Crée une affiche à partager ou à imprimer.')}<div class="studio-workspace"><aside class="panel studio-library"><div class="studio-library-head"><span class="panel-label">MODÈLES DISPONIBLES</span><h2>Choisis un modèle</h2></div>${templates.map(([id,icon,title,description])=>`<button type="button" class="studio-template ${studioLayout===id?'selected':''}" data-studio-select="${id}"><span class="studio-template-icon">${icon}</span><span><b>${title}</b><small>${description}</small></span><i>↗</i></button>`).join('')}${studioLayout==='formation'?`<label class="studio-formation-select">Composition enregistrée<select name="studio-composition"><option value="">${formations.length?'Choisir une composition':'Aucune composition enregistrée'}</option>${formations.map(item=>{const match=state.matches.find(m=>m.id===item.matchId),scored=Number.isInteger(match?.homeScore)&&Number.isInteger(match?.awayScore),suffix=match?.status==='played'&&scored?` · ${match.homeScore}–${match.awayScore}`:'';return `<option value="${esc(item.id)}" ${item.id===studioCompositionId?'selected':''}>${esc(item.title||'Composition de match')}${suffix}</option>`}).join('')}</select></label><p class="studio-preview-help">Les compositions liées à un match joué affichent automatiquement son score.</p>`:''}</aside><section class="studio-preview-column"><div class="studio-toolbar"><div><span class="panel-label">APERÇU DE LA CRÉATION</span><b>${esc(selected[2])}</b></div><div class="studio-export-actions"><button class="btn-secondary" type="button" data-studio-print>🖨 IMPRIMER</button><button class="btn-secondary" type="button" data-studio-pdf>📄 CRÉER UN PDF</button><button class="btn-primary" type="button" data-studio-png>🖼 EXPORTER PNG</button></div></div><div class="studio-preview-shell"><div class="studio-artboard" id="studio-artboard"><img id="studio-generated-preview" alt="Aperçu de ${esc(selected[2])}"></div></div><p class="studio-preview-help">L’aperçu utilise les données de l’équipe active.</p></section></div>`;
+  return `${header('Studio <span>graphique.</span>','Crée une affiche à partager ou à imprimer.')}<div class="studio-workspace"><aside class="panel studio-library"><div class="studio-library-head"><span class="panel-label">MODÈLES DISPONIBLES</span><h2>Choisis un modèle</h2></div>${templates.map(([id,icon,title,description])=>`<button type="button" class="studio-template ${studioLayout===id?'selected':''}" data-studio-select="${id}"><span class="studio-template-icon">${icon}</span><span><b>${title}</b><small>${description}</small></span><i>↗</i></button>`).join('')}${studioLayout==='formation'?`<label class="studio-formation-select">Composition enregistrée<select name="studio-composition"><option value="">${formations.length?'Choisir une composition':'Aucune composition enregistrée'}</option>${formations.map(item=>{const match=state.matches.find(m=>m.id===item.matchId),scored=Number.isInteger(match?.homeScore)&&Number.isInteger(match?.awayScore),suffix=match?.status==='played'&&scored?` · ${match.homeScore}–${match.awayScore}`:'';return `<option value="${esc(item.id)}" ${item.id===studioCompositionId?'selected':''}>${esc(item.title||'Composition de match')}${suffix}</option>`}).join('')}</select></label><p class="studio-preview-help">Les compositions liées à un match joué affichent automatiquement son score.</p>`:''}</aside><section class="studio-preview-column"><div class="studio-toolbar"><div><span class="panel-label">APERÇU DE LA CRÉATION</span><b>${esc(selected[2])}</b></div><div class="studio-export-actions"><button class="btn-secondary" type="button" data-studio-print>🖨 IMPRIMER</button><button class="btn-secondary" type="button" data-studio-pdf>📄 CRÉER UN PDF</button><button class="btn-primary" type="button" data-studio-png>🖼 EXPORTER PNG</button></div></div><div class="studio-preview-shell"><div class="studio-artboard ${['club', 'players'].includes(studioLayout) ? 'studio-portrait' : ''}" id="studio-artboard"><img id="studio-generated-preview" alt="Aperçu de ${esc(selected[2])}"></div></div><p class="studio-preview-help">L’aperçu utilise les données de l’équipe active.</p></section></div>`;
 }
 async function tacticalSave() {
   tacticalSync();
   const match=fixtures().find(item=>item.id===composition.matchId);
   if (!match) { message('Choisis une rencontre de l’équipe active.');return; }
   const old=state.formations.find(item=>item.teamId===activeTeam()?.id && (item.seasonId||'')===activeSeasonId() && item.matchId===match.id);
-  const record={...old,id:old?.id||crypto.randomUUID(),teamId:activeTeam()?.id,seasonId:activeSeasonId(),title:`${club(match.homeClubId)?.name||'Club'} – ${club(match.awayClubId)?.name||'Club'}`,formation:composition.formation,matchId:match.id,coachName:(composition.coachName||'').trim(),captainId:composition.captainId||'',assignments:{...composition.assignments},benchIds:[...composition.benchIds],participantIds:[...composition.participantIds],positions:{...composition.positions},createdAt:old?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
+  const record={...old,id:old?.id||crypto.randomUUID(),teamId:activeTeam()?.id,seasonId:activeSeasonId(),title:`${club(match.homeClubId)?.name||'Club'} – ${club(match.awayClubId)?.name||'Club'}`,formation:composition.formation,matchId:match.id,coachName:tacticalCoachName(composition),coachPlayerId:composition.coachPlayerId||'',captainId:composition.captainId||'',assignments:{...composition.assignments},benchIds:[...composition.benchIds],participantIds:[...composition.participantIds],positions:{...composition.positions},createdAt:old?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
   await save('formations',[...state.formations.filter(item=>item.id!==record.id),record]);
-  try { await save('matches',state.matches.map(item=>item.id===match.id?{...item,participantIds:[...composition.participantIds]}:item)); }
+  const participantIds = [...composition.participantIds];
+  try { await changeMatches(matches=>matches.map(item=>item.id===match.id?{...item,participantIds}:item)); }
   catch(error) { message('Composition enregistrée. Les participants de la rencontre n’ont pas pu être mis à jour. Réessaie d’enregistrer.');throw error; }
   message('Composition et participants enregistrés.');render();
 }
@@ -315,6 +303,8 @@ content.addEventListener('change',event=>{
     composition=tacticalNormalize(existing||{matchId,formation:composition.formation,participantIds:match?.participantIds||[]});render();
   } else if(event.target.name==='tactical-captain') {
     composition.captainId=event.target.value;render();
+  } else if(event.target.name==='tactical-coach-player') {
+    composition.coachPlayerId=event.target.value;render();
   } else if(event.target.name==='tactical-system') {
     const previous={...composition,formation:event.target.value,assignments:{},benchIds:[...composition.benchIds]};
     composition=tacticalNormalize(previous);render();

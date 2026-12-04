@@ -11,7 +11,7 @@ SR1 Foot est une application Windows locale. Une connexion Internet est nécessa
 
 ## Installation simple sous Windows
 
-1. Sur la page GitHub du projet, ouvrez **Releases** et choisissez la dernière version stable.
+1. Ouvrez les [releases GitHub](https://github.com/simracingone/SR1-Foot/releases) et choisissez la version souhaitée.
 2. Téléchargez l’archive du code source de cette version.
 3. Décompressez entièrement le fichier ZIP dans un dossier, par exemple `Documents\SR1-Foot`.
 4. Ouvrez le dossier décompressé.
@@ -53,5 +53,13 @@ Les dossiers `node_modules`, `runtime` et `data` ne sont volontairement pas four
 
 ## Mettre SR1 Foot à jour
 
-Dans **Paramètres**, la recherche de version est manuelle. Avant d’ouvrir une nouvelle release, SR1 Foot crée deux sauvegardes complètes et vérifie leur intégrité. Conservez toujours ces sauvegardes pendant l’installation de la nouvelle version. Les données personnelles ne sont jamais publiées dans le dépôt GitHub.
+SR1 Foot ne vérifie pas les versions et ne se connecte pas à GitHub. La mise à jour est entièrement manuelle :
+
+1. Dans **Paramètres**, créez une sauvegarde complète.
+2. Fermez SR1 Foot.
+3. Récupérez la version souhaitée dans les [releases GitHub](https://github.com/simracingone/SR1-Foot/releases).
+4. Installez ou copiez cette version avec précaution, sans supprimer votre sauvegarde.
+5. Redémarrez le logiciel et contrôlez vos données.
+
+L’utilisateur est responsable de ses fichiers et de leur restauration. Les données personnelles ne doivent jamais être ajoutées au dépôt GitHub.
 

@@ -26,9 +26,10 @@ body { background: var(--bg); color: #172033; font: 14px/1.45 "Segoe UI", Inter,
 .nav-item:nth-child(4) .nav-symbol { background: #fff1df; color: #e49321; }
 .nav-item.active .nav-symbol { background: #dfe9ff; color: #315bdc; }
 .nav-badge { display: none !important; }
-.side-bottom { display: flex; justify-content: center; margin-top: auto; }
+.side-bottom { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; margin-top: auto; }
 .profile-chip { padding: 9px 0; }
 .profile-avatar { width: 35px; height: 35px; border-radius: 50%; background: #edf2ff; border: 0; color: #4668e2; }
+.quit-app-button{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:38px;padding:6px;border:1px solid #f1dce1;border-radius:10px;background:#fff7f8;color:#ad3650;font-size:10px;font-weight:750;cursor:pointer}.quit-app-button span{font-size:16px}.quit-app-button:hover{border-color:#e9bec8;background:#ffecef;color:#8f2038}
 .main-area { margin-left: var(--side-width); width: calc(100% - var(--side-width)); }
 .topbar { height: 72px; padding: 0 30px; background: #fff; border-bottom: 1px solid #e7eaf0; }
 .crumb { gap: 9px; color: #788194; font-size: 11px; letter-spacing: .2px; }

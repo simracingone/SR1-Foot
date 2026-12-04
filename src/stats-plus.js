@@ -1,12 +1,12 @@
 /* Classements calculés depuis l'équipe active et ses rencontres jouées. */
 function statsMatchParticipants(match) {
-  return new Set([...(match.participantIds||[]),...(match.goalEvents||[]).flatMap(event=>[event.scorerId,event.assistId]),...(match.keeperDuels||[]).map(duel=>duel.keeperId),...(match.cardEvents||[]).map(card=>card.playerId)].filter(Boolean));
+  return new Set(matchPlayerMetrics(match).keys());
 }
 function statsConnections() {
   const players=new Map(roster().map(player=>[player.id,player]));
   const pairs=new Map();
-  for(const match of fixtures().filter(item=>item.status==='played')) {
-    for(const goal of match.goalEvents||[]) {
+  for(const match of fixtures().filter(matchCountsForPlayers)) {
+    for(const goal of matchGoalLinks(match)) {
       if(!goal.assistId||goal.assistId===goal.scorerId||!players.has(goal.assistId)||!players.has(goal.scorerId))continue;
       const key=JSON.stringify([goal.assistId,goal.scorerId]);
       if(!pairs.has(key))pairs.set(key,{assister:players.get(goal.assistId),scorer:players.get(goal.scorerId),goals:0,matches:new Map()});
@@ -16,7 +16,7 @@ function statsConnections() {
   return [...pairs.values()].sort((a,b)=>b.goals-a.goals||label(a.assister).localeCompare(label(b.assister),'fr')||label(a.scorer).localeCompare(label(b.scorer),'fr'));
 }
 function studioCoachRankings() {
-  const totals=stats(),players=roster(),played=fixtures().filter(match=>match.status==='played');
+  const totals=stats(),players=roster(),played=fixtures().filter(matchCountsForPlayers);
   const outfield=players,keepers=players.filter(p=>{const s=totals.get(p.id);return isGoalkeeper(p)&&(s.matchesPlayed||s.cleanSheets||s.goalsConceded||s.keeperWon||s.keeperLost)}).sort((a,b)=>totals.get(b.id).cleanSheets-totals.get(a.id).cleanSheets||totals.get(b.id).keeperWon-totals.get(a.id).keeperWon).slice(0,5);
   const rank=(items,value)=>items.filter(p=>value(p)>0).sort((a,b)=>value(b)-value(a)||label(a).localeCompare(label(b),'fr')).slice(0,5);
   const entry=(player,value,detail)=>({player,value:String(value),detail});
@@ -26,7 +26,6 @@ function studioCoachRankings() {
   const recent=played.filter(m=>m.date&&Number.isInteger(m.homeScore)&&Number.isInteger(m.awayScore)).sort((a,b)=>b.date.localeCompare(a.date));
   return [
     {title:'Top gardiens',description:'Pourcentage de duels gagnés',color:'#23a876',entries:keepers.map(p=>{const s=totals.get(p.id),n=s.keeperWon+s.keeperLost;return entry(p,n?`${Math.round(s.keeperWon/n*100)} %`:'—',`${s.matchesPlayed} matchs · ${s.cleanSheets} clean sheets · ${s.goalsConceded} encaissés · ${s.keeperWon} gagnés / ${s.keeperLost} perdus`)})},
-    {title:'Top connexions',description:'Passeur → buteur · buts créés ensemble',color:'#9069dc',entries:statsConnections().slice(0,5).map(pair=>({player:pair.assister,secondPlayer:pair.scorer,name:`${label(pair.assister)} → ${label(pair.scorer)}`,value:String(pair.goals),detail:'Passeur → buteur'}))},
     {title:'Top buteurs',description:'Classement par buts',color:'#d85e73',entries:rank(outfield,p=>totals.get(p.id).goals).map(p=>entry(p,totals.get(p.id).goals,`${totals.get(p.id).matchesPlayed} matchs joués`))},
     {title:'Top passeurs',description:'Classement par passes décisives',color:'#557be3',entries:rank(outfield,p=>totals.get(p.id).assists).map(p=>entry(p,totals.get(p.id).assists,`${totals.get(p.id).matchesPlayed} matchs joués`))},
     {title:'Top décisifs',description:'Buts et passes présentés séparément',color:'#e4af3c',entries:rank(outfield,p=>totals.get(p.id).goals+totals.get(p.id).assists).map(p=>{const s=totals.get(p.id);return entry(p,s.goals+s.assists,`${s.goals} buts · ${s.assists} passes`)})},
@@ -41,7 +40,7 @@ function studioCoachRankings() {
 }
 function statsPlayerFormTables() {
   const totals=stats();
-  const datedMatches=fixtures().filter(match=>match.status==='played'&&match.date&&Number.isInteger(match.homeScore)&&Number.isInteger(match.awayScore)).sort((a,b)=>`${b.date}T${b.time||'00:00'}`.localeCompare(`${a.date}T${a.time||'00:00'}`));
+  const datedMatches=fixtures().filter(match=>match.date&&matchCountsForPlayers(match)).sort((a,b)=>`${b.date}T${b.time||'00:00'}`.localeCompare(`${a.date}T${a.time||'00:00'}`));
   const ordered=roster().slice().sort((a,b)=>{const x=totals.get(a.id),y=totals.get(b.id);return Number(isGoalkeeper(b))-Number(isGoalkeeper(a))||y.matchesPlayed-x.matchesPlayed||y.goals-x.goals||y.assists-x.assists||label(a).localeCompare(label(b),'fr')});
   const groups=[['⚽ Tous les joueurs',statsShowAllPlayers?ordered:ordered.slice(0,10)]];
   const percent=(part,total)=>total?`${Math.round(part/total*100)} %`:'—';
@@ -49,7 +48,7 @@ function statsPlayerFormTables() {
   return `<section class="panel player-form-panel"><div class="panel-heading"><div><span class="panel-label">FORME ET BILAN INDIVIDUEL</span><h2>📈 Résultats par joueur</h2></div><div class="player-form-legend"><span><i class="player-result-dot win">✓</i> Victoire</span><span><i class="player-result-dot draw">−</i> Nul</span><span><i class="player-result-dot loss">×</i> Défaite</span>${ordered.length>10?`<button type="button" class="panel-link" data-stats-toggle-all>${statsShowAllPlayers?'TOP 10':'VOIR TOUS'} ↗</button>`:''}</div></div><p class="player-form-note">${statsShowAllPlayers?'Tous les joueurs':'10 joueurs, gardiens en premier puis classés par matchs joués'}. Les 5 derniers matchs datés avec score et participation connue apparaissent du plus ancien au plus récent. Les pourcentages utilisent le bilan victoires, nuls et défaites de la fiche, y compris les valeurs manuelles.</p>${tables}</section>`;
 }
 function statsInsights(){
-  const totals=stats(),players=roster(),played=fixtures().filter(match=>match.status==='played');
+  const totals=stats(),players=roster(),played=fixtures().filter(matchCountsForPlayers);
   const outfield=players,keepers=players.filter(p=>{const s=totals.get(p.id);return isGoalkeeper(p)&&(s.matchesPlayed||s.cleanSheets||s.goalsConceded||s.keeperWon||s.keeperLost)}).sort((a,b)=>totals.get(b.id).cleanSheets-totals.get(a.id).cleanSheets||totals.get(b.id).keeperWon-totals.get(a.id).keeperWon).slice(0,5);
   const by=(items,value)=>items.filter(p=>value(p)>0).sort((a,b)=>value(b)-value(a)||label(a).localeCompare(label(b),'fr')).slice(0,5);
   const shortName=p=>esc(label(p));

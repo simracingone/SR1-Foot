@@ -12,7 +12,10 @@
   <link rel="stylesheet" href="teams.css">
   <link rel="stylesheet" href="club-team-page.css">
   <link rel="stylesheet" href="standings.css">
-  <link rel="stylesheet" href="update-manager.css">
+  <link rel="stylesheet" href="backup-manager.css">
+  <link rel="stylesheet" href="fut-cards.css">
+  <link rel="stylesheet" href="match-events.css">
+  <link rel="stylesheet" href="profile-dashboard.css">
   <link rel="stylesheet" href="notifications.css">
 </head>
 <body>
@@ -24,7 +27,9 @@
     <nav class="side-nav" aria-label="Navigation">
       <button class="nav-item active" data-page="overview"><span class="nav-symbol"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span>Tableau de bord</span></button>
       <button class="nav-item" data-page="players"><span class="nav-symbol"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5.5a3 3 0 0 1 0 5.8m1.8 2.4a5.5 5.5 0 0 1 3.7 5.2"/></svg></span><span>Effectif joueurs</span><span class="nav-badge" id="player-nav-count">0</span></button>
+      <button class="nav-item" data-page="fut"><span class="nav-symbol"><svg viewBox="0 0 24 24"><path d="M6 3h12l3 5-2 13H5L3 8l3-5Z"/><path d="M8 8h8M9 12h6M10 16h4"/></svg></span><span>Cartes FUT</span></button>
       <button class="nav-item" data-page="matches"><span class="nav-symbol"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m12 7 3 2v4l-3 2-3-2V9l3-2Zm0-4v4m9 5h-6m-6 0H3m15.4 6.4-3.4-5.4m-6 0-3.4 5.4"/></svg></span><span>Rencontres</span><span class="nav-badge" id="match-nav-count">0</span></button>
+      <button class="nav-item" data-page="facts"><span class="nav-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 6h7m0 6h7M5 18h7"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="5" cy="18" r="2"/></svg></span><span>Faits de match</span></button>
       <button class="nav-item" data-page="standings"><span class="nav-symbol"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/><path d="M3 7h2m-2 4h2m-2 4h2"/></svg></span><span>Classement</span></button>
       <button class="nav-item" data-page="stats"><span class="nav-symbol"><svg viewBox="0 0 24 24"><path d="M4 20V11m8 9V4m8 16v-7"/><path d="M2 20h20"/><path d="m4 8 5-4 4 3 7-5"/></svg></span><span>Stats</span></button>
       <button class="nav-item" data-page="bestteam"><span class="nav-symbol"><svg viewBox="0 0 24 24"><path d="M7 3h10v4a5 5 0 0 1-10 0V3ZM7 5H4v2a4 4 0 0 0 4 4m9-6h3v2a4 4 0 0 1-4 4M12 12v5m-4 3h8m-6-3h4"/></svg></span><span>Équipe type</span></button>
@@ -33,7 +38,7 @@
       <button class="nav-item" data-page="clubs"><span class="nav-symbol"><svg viewBox="0 0 24 24"><path d="M12 2.5 20 5v6.4c0 4.7-3.1 8.1-8 10.1-4.9-2-8-5.4-8-10.1V5l8-2.5Z"/><path d="M8 11h8M8 15h8M12 7v12"/></svg></span><span>Clubs & équipes</span><span class="nav-badge" id="club-nav-count">0</span></button>
       <button class="nav-item" data-page="settings"><span class="nav-symbol"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.8 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.8-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.8-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.8 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z"/></svg></span><span>Paramètres</span></button>
     </nav>
-    <div class="side-bottom"><div class="club-chip"><span class="mini-crest">FC</span><span><small>MON CLUB</small><b>Club à créer</b></span><span class="club-menu">•••</span></div><div class="profile-chip"><span class="profile-avatar">M</span><span><b>Manager</b><small>Staff du club</small></span><span class="profile-more">⌄</span></div><div class="side-version">SR1 FOOT <span>•</span> 1.0<br><small>© 2026 Philippe Mourier</small></div></div>
+    <div class="side-bottom"><div class="club-chip"><span class="mini-crest">FC</span><span><small>MON CLUB</small><b>Club à créer</b></span><span class="club-menu">•••</span></div><div class="profile-chip"><span class="profile-avatar">M</span><span><b>Manager</b><small>Staff du club</small></span><span class="profile-more">⌄</span></div><button id="quit-app" class="quit-app-button" type="button" title="Fermer SR1 Foot" aria-label="Fermer SR1 Foot"><span>⏻</span><b>Fermer</b></button><div class="side-version">SR1 FOOT <span>•</span> 1.1.1<br><small>© 2026 Philippe Mourier</small></div></div>
   </aside>
 
   <main class="main-area">
@@ -49,7 +54,11 @@
 <script src="renderer.js"></script>
 <script src="standings.js"></script>
 <script src="notifications.js"></script>
-<script src="update-ui.js"></script>
+<script src="backup-ui.js"></script>
+<script src="fut-cards.js"></script>
+<script src="match-events.js"></script>
+<script src="match-events-ui.js"></script>
+<script src="studio-stats.js"></script>
 <script src="formation-studio.js"></script>
 <script src="stats-plus.js"></script>
 <script src="seasons.js"></script>

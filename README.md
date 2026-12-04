@@ -4,6 +4,8 @@
 
 SR1 Foot est une application Windows locale destinée aux entraîneurs et responsables de club. Elle permet de gérer plusieurs clubs, plusieurs équipes, les saisons, les joueurs, les rencontres, les compositions et les statistiques.
 
+SR1 Foot est gratuit. Téléchargez la dernière version dans [Releases sur GitHub](https://github.com/simracingone/SR1-Foot/releases/latest).
+
 L’application est développée avec Electron, HTML, CSS et JavaScript. Elle fonctionne hors ligne après l’installation initiale et conserve les données sur l’ordinateur ou la clé USB de l’utilisateur.
 
 ## Démarrage rapide
@@ -19,22 +21,25 @@ Consultez le [guide d’installation](INSTALLATION.md) pour les instructions dé
 - Tableau de bord par équipe et par saison ;
 - fiches clubs et gestion de plusieurs équipes par club ;
 - effectif classé par postes FIFA, avec photos et statistiques manuelles ;
-- calendrier, participants, scores, buteurs, passeurs et cartons ;
+- calendrier des rencontres et chronologie des faits de match ;
 - statistiques des joueurs et gardiens, forme récente et classements ;
 - formations tactiques par glisser-déposer avec banc de touche ;
 - équipe type calculée depuis les performances ;
+- cartes FUT avec notes par poste et export PNG ;
 - Studio graphique pour les exports PDF et PNG ;
 - transfert manuel des données et images entre deux installations.
 
 ## Données privées
 
-Le dépôt GitHub ne contient aucune fiche réelle, photo de joueur, sauvegarde ou donnée sportive. Au premier lancement, SR1 Foot crée localement les dossiers nécessaires. Ces informations ne sont pas envoyées automatiquement sur Internet.
+Au premier lancement, SR1 Foot crée localement les dossiers nécessaires. Les fiches, photos de joueurs, sauvegardes et données sportives restent sur votre appareil.
 
-## Notifications et mises à jour
+## Sauvegardes et installation manuelle
 
 Le bouton **Centre activité** de la barre supérieure regroupe les informations importantes de l’application. Les notifications restent enregistrées uniquement sur l’appareil.
 
-La recherche d’une nouvelle version est strictement manuelle depuis **Paramètres**. SR1 Foot ne contacte jamais GitHub en arrière-plan et n’envoie aucune donnée sportive. Lorsqu’une version est disponible, l’application exige et vérifie deux sauvegardes complètes avant d’ouvrir la page officielle : une dans le dossier `sauvegarde` du logiciel et une dans `Documents/SR1 Foot/Sauvegardes mises à jour`. Aucun fichier du programme n’est remplacé automatiquement.
+La sauvegarde manuelle se crée en un clic dans `sauvegarde/manuelles`. SR1 Foot choisit le nom, contrôle l’espace libre et affiche les anciennes copies dans un historique nettoyable. Un rappel est proposé après sept jours, mais aucune sauvegarde n’est créée sans action de l’utilisateur.
+
+Les mises à jour se téléchargent manuellement depuis les [releases GitHub](https://github.com/simracingone/SR1-Foot/releases). Créez une sauvegarde locale avant de remplacer les fichiers du programme.
 
 ## Documentation technique
 

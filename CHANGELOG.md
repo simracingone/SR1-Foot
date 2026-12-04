@@ -1,5 +1,17 @@
 # Historique des versions
 
+## 1.1.1 — 4 décembre 2026
+
+- Module Faits de match avec 65 actions et une chronologie par équipe, minute et catégorie.
+- Prise en compte des faits des matchs de championnat joués et renseignés dans les statistiques individuelles et les cartes FUT.
+- Cartes FUT avec calcul par poste, réglages du coach et export PNG.
+- Profils compacts assortis au niveau FUT et match à la une harmonisé avec le tableau de bord.
+- Équipe type complétée avec les joueurs disponibles et sélection d’un joueur-coach dans la composition.
+- Affiches de statistiques du club et des joueurs en portrait dans le Studio graphique.
+- Sauvegardes locales en un clic, historique et rappel après sept jours.
+- Barre de menus native d’Electron et bouton Fermer.
+- Mises à jour manuelles depuis les releases GitHub.
+
 ## 1.1.0 — 2 décembre 2026
 
 - séparation claire entre les clubs et leurs différentes équipes ;
@@ -7,10 +19,8 @@
 - amélioration des compositions avec coach, capitaine et nouveaux dispositifs ;
 - modèles Studio graphique mis à jour ;
 - nouveau centre d’activité et de notifications dans la barre supérieure ;
-- vérification manuelle des versions GitHub ;
-- double sauvegarde vérifiée avant l’ouverture d’une mise à jour ;
 - amélioration de l’architecture, des exports et des noms de fichiers.
 
 ## 1.0.0
 
-- première publication publique de SR1 Foot.
+- première version de SR1 Foot.

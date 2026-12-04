@@ -1,7 +1,4 @@
 /* Chaque équipe conserve ses données saison par saison. */
-function activeSeasonName() {
-  return state.seasons.find(item=>item.teamId===activeTeam()?.id && item.id===activeSeasonId())?.name || 'Saison initiale';
-}
 function seasonControls() {
   const team=activeTeam();
   if(!team)return '';

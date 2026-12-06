@@ -169,7 +169,7 @@ function factsSummary(match) {
 function factsPage() {
   const matches = factsMatches();
   const heading = header('Faits <span>de match.</span>', 'Saisis les actions et retrouve le déroulé de chaque rencontre.',
-    '<button class="btn-secondary" data-go="matches">← Rencontres</button>');
+    '<div class="facts-header-actions"><button class="btn-secondary" data-go="matches">← Rencontres</button><button class="btn-primary" data-open-fdm>▦ MODE TABLETTE</button></div>');
   const match = matches.find(item => item.id === factsMatchId) || matches[0];
   if (!match) return `${heading}<section class="panel facts-empty">Crée une rencontre pour ouvrir sa chronologie.</section>`;
   if (match.id !== factsMatchId) factsSelectMatch(match.id);
@@ -232,6 +232,26 @@ async function factsSave(match, changes) {
   }
 }
 
+async function factsChangeEvent(match, action) {
+  if (factsSaving) return false;
+  factsSaving = true;
+  try {
+    state.matches = await window.stadium.matchEvent(match.id, activeTeam()?.id, action);
+    return true;
+  } finally { factsSaving = false; }
+}
+
+function factsRefreshFromShared() {
+  if (!fixtures().some(match => match.id === factsMatchId)) { render(); return; }
+  const next = document.createElement('template');
+  next.innerHTML = factsPage();
+  for (const selector of ['.facts-score', '.facts-status', '.facts-journal-top p', '[data-facts-timeline]']) {
+    const current = content.querySelector(selector);
+    const update = next.content.querySelector(selector);
+    if (current && update) current.replaceWith(update);
+  }
+}
+
 content.addEventListener('change', event => {
   if (page !== 'facts') return;
   const match = fixtures().find(item => item.id === factsMatchId);
@@ -267,6 +287,10 @@ content.addEventListener('change', event => {
 });
 
 content.addEventListener('click', event => {
+  if (event.target.closest('[data-open-fdm]')) {
+    window.stadium.openFdm().catch(error => message(error.message));
+    return;
+  }
   const button = event.target.closest('[data-facts-type], [data-facts-player], [data-facts-step], [data-facts-side]');
   if (!button) return;
   const form = button.form;
@@ -297,8 +321,9 @@ content.addEventListener('click', async event => {
   try {
     if (button.dataset.factsDelete) {
       if (!confirm('Supprimer ce fait de match ?')) return;
-      const timeline = matchTimeline(match).filter(item => item.id !== button.dataset.factsDelete);
-      if (!await factsSave(match, { timeline, goalEvents: [], cardEvents: [] })) return;
+      const id = button.dataset.factsDelete;
+      const previous = matchTimeline(match).find(item => item.id === id);
+      if (!previous || !await factsChangeEvent(match, { id, previous })) return;
       if (factsEditingId === button.dataset.factsDelete) factsEditingId = '';
     } else {
       factsEditingId = button.dataset.factsEdit || '';
@@ -325,11 +350,8 @@ content.addEventListener('submit', async event => {
   try {
     if (form.id === 'facts-event-form') {
       const item = factsReadEvent(form, match);
-      const timeline = matchTimeline(match).slice();
-      const index = timeline.findIndex(event => event.id === item.id);
-      if (index >= 0) timeline[index] = item;
-      else timeline.push(item);
-      if (!await factsSave(match, { timeline, goalEvents: [], cardEvents: [] })) return;
+      const previous = matchTimeline(match).find(event => event.id === item.id) || null;
+      if (!await factsChangeEvent(match, { event: item, previous })) return;
       if (page === 'facts' && factsMatchId === match.id) {
         factsEditingId = '';
         factsQuickDraft = { type: item.type, minute: item.minute, added: item.added, clubId: item.clubId || ownClub() };

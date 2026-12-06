@@ -1,5 +1,13 @@
 # Historique des versions
 
+## 1.2.0 — 6 décembre 2026
+
+- préparation mobile depuis **Paramètres** : export des clubs, équipes, joueurs, identifiants, photos et logos dans un fichier `.sr1mobile.json` ;
+- nouvelle application mobile téléphone/tablette dédiée aux faits de match, avec saisie tactile, score, chronologie et export `.sr1match.json` ;
+- projet natif iPhone préparé avec Capacitor dans `PWA/ios` ;
+- configuration Codemagic ajoutée pour compiler la version iOS dans le cloud ;
+- documentation mise à jour pour distinguer l’application PC de l’outil mobile de saisie.
+
 ## 1.1.1 — 4 décembre 2026
 
 - Module Faits de match avec 65 actions et une chronologie par équipe, minute et catégorie.

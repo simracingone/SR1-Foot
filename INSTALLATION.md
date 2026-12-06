@@ -30,6 +30,8 @@ Ne lancez pas l’application directement depuis l’archive ZIP : elle doit d�
 
 Après l’installation, conservez ensemble le code, `node_modules`, `runtime`, `data` et `img`. Les données restent sur le support utilisé.
 
+Sur une tablette Windows, ouvrez `fdm.bat` depuis ce même dossier pour la saisie des faits de match. Les deux fenêtres partagent les données de l’installation.
+
 ## Installation avec Node.js déjà présent
 
 Les utilisateurs habitués au terminal peuvent exécuter :
@@ -40,6 +42,12 @@ npm start
 ```
 
 Node.js 22 est recommandé.
+
+## Version mobile iPhone/tablette
+
+Le dossier `PWA` contient l’application mobile dédiée aux faits de match. Le projet natif iOS est préparé dans `PWA/ios` et peut être compilé avec Codemagic ou Xcode. L’application mobile n’est pas nécessaire au fonctionnement de SR1 Foot PC.
+
+Pour préparer les données du téléphone, démarrez SR1 Foot PC, ouvrez **Paramètres**, puis utilisez **Exporter pour le téléphone**. Transférez le fichier `.sr1mobile.json` vers l’application mobile. La saisie du match fonctionne ensuite hors connexion.
 
 ## Résoudre un problème d’installation
 

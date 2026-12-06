@@ -25,6 +25,12 @@ function manualStatsForTeam(player, teamId) {
   if (player?.manualStatsByTeam && Object.hasOwn(player.manualStatsByTeam, teamId)) return player.manualStatsByTeam[teamId] || {};
   return player?.teamId === teamId ? (player.manualStats || {}) : {};
 }
+function playerStatBaseline(player, teamId) {
+  const values = manualStatsForTeam(player, teamId);
+  return {
+    values, throughDate: player?.manualStatsThroughByTeam?.[teamId] || ''
+  };
+}
 function teamDescription(team) {
   return [team?.category, team?.level, team?.format].filter(Boolean).join(' · ') || 'Équipe du club';
 }

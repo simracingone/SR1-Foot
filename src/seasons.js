@@ -30,7 +30,12 @@ content.addEventListener('submit',async event=>{
   if(state.seasons.some(item=>item.teamId===team.id&&item.name.toLocaleLowerCase('fr')===name.toLocaleLowerCase('fr'))){message('Une saison porte déjà ce nom pour cette équipe.');return;}
   const button=form.querySelector('[type="submit"]');button.disabled=true;
   const season={id:crypto.randomUUID(),teamId:team.id,clubId:team.clubId,name,createdAt:new Date().toISOString()};
-  const newPlayers=form.elements.copyPlayers.checked?roster().map(player=>({...player,id:crypto.randomUUID(),seasonId:season.id,previousPlayerId:player.id,manualStats:{},createdAt:new Date().toISOString(),updatedAt:undefined})):[];
+  const newPlayers=form.elements.copyPlayers.checked ? roster().map(player=>({
+    ...player, id:crypto.randomUUID(), previousPlayerId:player.id,
+    teamId:team.id, teamIds:[team.id], seasonId:season.id, teamSeasons:{[team.id]:season.id},
+    manualStats:{}, manualStatsByTeam:{}, manualStatsThroughByTeam:{},
+    createdAt:new Date().toISOString(),updatedAt:undefined
+  })) : [];
   try{
     // Les anciennes données restent intactes. Tant que le réglage n'est pas écrit,
     // la nouvelle saison n'est pas chargée, même si une écriture intermédiaire échoue.

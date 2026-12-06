@@ -29,12 +29,6 @@ Consultez le [guide d’installation](INSTALLATION.md) pour les instructions dé
 - Studio graphique pour les exports PDF et PNG ;
 - transfert manuel des données et images entre deux installations.
 
-## Version mobile téléphone/tablette
-
-La version mobile est séparée de l’application PC et se limite à la préparation d’effectif et aux **faits de match** : choix de l’équipe, saisie tactile des événements, score, chronologie et export de la fiche. Elle ne remplace pas les modules PC de statistiques, classements, formations ou studio graphique.
-
-Depuis SR1 Foot PC, ouvrez **Paramètres → Exporter pour le téléphone** pour créer un paquet `.sr1mobile.json`. La fiche `.sr1match.json` exportée après le match est destinée à être réimportée dans la rencontre PC correspondante. Consultez [le guide mobile](PWA/README.md) pour le détail.
-
 ## Données privées
 
 Au premier lancement, SR1 Foot crée localement les dossiers nécessaires. Les fiches, photos de joueurs, sauvegardes et données sportives restent sur votre appareil.

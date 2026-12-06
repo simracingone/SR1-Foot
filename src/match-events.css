@@ -1,7 +1,6 @@
 .sidebar { overflow-y: auto; scrollbar-width: thin; }
 .sidebar > * { flex-shrink: 0; }
 .facts-page { display: grid; gap: 16px; }
-.facts-header-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
 .facts-match, .facts-editor, .facts-summary { padding: clamp(14px, 2vw, 24px); }
 .facts-match-top, .facts-journal-top {
   display: flex;

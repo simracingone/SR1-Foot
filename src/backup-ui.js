@@ -39,16 +39,6 @@ function backupHistoryTable() {
   </div>`;
 }
 
-function mobilePreparationPanel() {
-  return `<section class="panel backup-manager-card mobile-preparation-card">
-    <header class="backup-card-head"><span class="backup-card-icon">📱</span><div><small>PRÉPARER LE TÉLÉPHONE</small><h2>Synchronisation de préparation</h2></div></header>
-    <p class="backup-summary">Exporte les équipes, les joueurs, les clubs, les photos et les logos dans un paquet à transférer sur le téléphone. La PWA pourra ensuite fonctionner hors connexion pendant le match.</p>
-    <div class="backup-content-list"><span><i>✓</i> Toutes les équipes</span><span><i>✓</i> Tous les joueurs</span><span><i>✓</i> Photos et logos</span></div>
-    <div class="backup-actions"><button class="btn-primary" type="button" data-mobile-preparation ${backupState.mobileExporting ? 'disabled' : ''}>${backupState.mobileExporting ? 'PRÉPARATION EN COURS…' : '⇄ EXPORTER POUR LE TÉLÉPHONE'}</button></div>
-    <p class="backup-help"><b>Mode d’emploi :</b> crée ce paquet après une modification d’effectif, puis ouvre-le dans SR1 Foot Mobile avec « Importer la préparation ».</p>
-  </section>`;
-}
-
 function backupPanel() {
   const free = backupState.info?.freeBytes;
   const lowSpace = free !== null && free !== undefined && free < 500 * 1024 * 1024;
@@ -56,7 +46,6 @@ function backupPanel() {
       <div><span>SÉCURITÉ DES DONNÉES</span><h2>Sauvegardes locales</h2><p>Une copie complète en un clic, sans connexion Internet.</p></div>
       <span class="backup-local-badge">100 % LOCAL</span>
     </div>
-    ${mobilePreparationPanel()}
     <section class="panel backup-manager-card">
       <header class="backup-card-head"><span class="backup-card-icon">🛡</span><div><small>SAUVEGARDE MANUELLE</small><h2>Protéger mes données</h2></div></header>
       <p class="backup-summary">SR1 Foot copie toutes les données JSON, les photos, les logos et les compositions. Le fichier est automatiquement nommé et rangé dans le dossier dédié.</p>
@@ -101,7 +90,7 @@ function suggestRegularBackup() {
 window.addEventListener('DOMContentLoaded', suggestRegularBackup);
 
 content.addEventListener('click', async event => {
-  const button = event.target.closest('[data-backup-now],[data-delete-backup],[data-mobile-preparation]');
+  const button = event.target.closest('[data-backup-now],[data-delete-backup]');
   if (!button) return;
   event.stopImmediatePropagation();
 
@@ -122,22 +111,6 @@ content.addEventListener('click', async event => {
       message(error.message);
     } finally {
       backupState.deleting = '';
-      render();
-    }
-    return;
-  }
-
-  if (button.hasAttribute('data-mobile-preparation')) {
-    backupState.mobileExporting = true;
-    render();
-    try {
-      const result = await window.stadium.exportMobilePreparation();
-      if (!result.canceled) message(`Préparation mobile créée : ${result.teams} équipes, ${result.players} joueurs.`);
-    } catch (error) {
-      SR1Notifications.add({ type: 'error', title: 'Préparation mobile impossible', message: error.message, page: 'settings' });
-      message(error.message);
-    } finally {
-      backupState.mobileExporting = false;
       render();
     }
     return;

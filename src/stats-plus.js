@@ -1,6 +1,6 @@
 /* Classements calculés depuis l'équipe active et ses rencontres jouées. */
 function statsMatchParticipants(match) {
-  return new Set((livePlayingTime(match, ownClub()) || matchPlayerMetrics(match)).keys());
+  return new Set(matchPlayerMetrics(match).keys());
 }
 function statsConnections() {
   const players=new Map(roster().map(player=>[player.id,player]));

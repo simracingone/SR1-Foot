@@ -22,7 +22,7 @@ Un **club** peut posséder plusieurs **équipes**.
 2. Cliquez sur **Nouveau joueur**.
 3. Saisissez les informations utiles et choisissez le poste principal au format FIFA.
 4. Ajoutez une photo verticale si vous en disposez.
-5. Pour reprendre une saison déjà commencée, indiquez les **Statistiques de départ**. Si elles comprennent des rencontres datées déjà saisies dans SR1 Foot, indiquez aussi le **Dernier jour déjà inclus**.
+5. Les statistiques connues peuvent être indiquées manuellement pour une saison déjà commencée.
 
 Le pseudo est utilisé en priorité. S’il est vide, le prénom devient le nom affiché.
 
@@ -32,30 +32,9 @@ Le pseudo est utilisé en priorité. S’il est vide, le prénom devient le nom 
 2. Choisissez les clubs domicile et visiteur, la compétition, la date et l’heure.
 3. Après le match, passez son état à **Joué** et saisissez le score.
 4. Sélectionnez les participants.
-5. Ouvrez **Faits de match** pour ajouter les actions ou retrouver celles saisies depuis le banc.
+5. Ajoutez les buteurs, passeurs, cartons et statistiques du gardien.
 
 Les tableaux de statistiques sont recalculés à partir des participants et événements enregistrés.
-
-### Saisir les faits depuis le banc
-
-1. Ouvrez `fdm.bat` sur la tablette Windows ou choisissez **Mode tablette** dans **Faits de match**.
-2. Sélectionnez la rencontre et vérifiez les titulaires et remplaçants dans **Feuille de match**.
-3. Démarrez le chronomètre. Touchez un joueur puis une action pour l’enregistrer. Pour une passe décisive, touchez le passeur après avoir saisi le but.
-4. Utilisez **Annuler / Erreur** pour retirer la dernière saisie tablette. **Fin du chrono** arrête le décompte du temps de jeu.
-5. Saisissez le résultat officiel dans **Rencontres**, dans l’application principale. La chronologie du mode tablette y est déjà disponible.
-
-### Utiliser l’application téléphone/tablette mobile
-
-La version mobile est volontairement limitée aux faits de match.
-
-1. Dans SR1 Foot PC, ouvrez **Paramètres** puis cliquez sur **Exporter pour le téléphone**.
-2. Transférez le fichier `.sr1mobile.json` dans l’application mobile et importez-le depuis **Préparation**.
-3. Créez le match mobile, choisissez l’équipe et l’adversaire.
-4. Touchez un joueur puis une action : but, passe, carton, entrée, sortie, arrêt, tacle, récupération ou note.
-5. Utilisez **Annuler dernier fait** en cas d’erreur et **Enregistrer** pour conserver la feuille.
-6. Après le match, exportez la fiche `.sr1match.json` et importez-la dans SR1 Foot PC sur la rencontre concernée.
-
-Les autres modules de SR1 Foot restent disponibles uniquement dans l’application PC.
 
 ## 5. Préparer une composition
 
@@ -68,7 +47,7 @@ Les autres modules de SR1 Foot restent disponibles uniquement dans l’applicati
 
 ## 6. Consulter les statistiques
 
-Le module **Stats** rassemble les résultats, les statistiques individuelles, la forme récente et les classements du coach. Le bilan de départ s’ajoute à celui des rencontres de championnat jouées et renseignées. Par exemple, 9 buts saisis au départ et 3 nouveaux buts donnent un total de 12. Les statistiques suivent l’équipe et la saison chargées.
+Le module **Stats** rassemble les résultats, les statistiques individuelles, la forme récente et les classements du coach. Les statistiques manuelles d’une fiche joueur sont utilisées lorsqu’elles sont renseignées ; sinon SR1 Foot calcule les valeurs depuis les rencontres. Un joueur appartenant à plusieurs équipes possède des statistiques séparées selon l’équipe et la saison chargées.
 
 ### Cartes FUT
 

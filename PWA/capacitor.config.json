@@ -1,8 +1,0 @@
-{
-  "appId": "fr.sr1foot.mobile",
-  "appName": "SR1 Foot Mobile",
-  "webDir": "web",
-  "server": {
-    "androidScheme": "https"
-  }
-}

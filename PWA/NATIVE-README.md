@@ -15,9 +15,9 @@ npx cap open ios
 
 Dans Xcode, le projet pourra être lancé sur un iPhone branché ou envoyé dans TestFlight. Un compte Apple Developer est nécessaire pour une distribution durable sur un appareil.
 
-## Compilation gratuite avec Codemagic
+## Compilation gratuite avec Codemagic et AltStore
 
-Le fichier `../codemagic.yaml` décrit le workflow iOS. Un compte personnel Codemagic dispose d’un quota mensuel gratuit de compilation macOS. Il faut connecter le dépôt GitHub et associer le compte Apple Developer dans Codemagic avant de lancer le workflow.
+Le fichier `../codemagic.yaml` décrit un workflow sans signature Apple, compatible avec un compte Apple gratuit. Codemagic construit le paquet iOS dans son quota mensuel gratuit. Le fichier `.ipa` obtenu peut ensuite être signé et installé sur l’iPhone avec AltStore depuis Windows. Avec un compte Apple gratuit, l’installation doit être renouvelée environ tous les sept jours.
 
 ## Fichiers mobiles
 

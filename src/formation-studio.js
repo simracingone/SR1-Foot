@@ -49,9 +49,13 @@ function tacticalRole(player) {
   const category=playerCategory(player);
   return category==='Gardien'?'gk':category==='Défenseur'?'def':category==='Milieu'?'mid':category==='Attaquant'?'att':'other';
 }
+function tacticalPlayerIsInjured(player) {
+  return playerAvailability(player).status === 'injured' || Number(stats().get(player?.id)?.injuries) > 0;
+}
 function tacticalNormalize(source) {
   const formation = tacticalSystems[source?.formation] ? source.formation : '4-3-3';
   const slots = tacticalSlots(formation), validIds = new Set(roster().map(p=>p.id));
+  // Une composition est un historique de sélection : l'état actuel ne réécrit pas le passé.
   const participants = [...new Set((source?.participantIds || []).filter(id=>validIds.has(id)))];
   const assignments = {}, used = new Set();
   const savedAssignments = source?.assignments || {};
@@ -88,7 +92,9 @@ function tacticalEnsure() {
   } else if (!composition.assignments || !Array.isArray(composition.benchIds)) composition=tacticalNormalize(composition);
 }
 function tacticalMove(id, destination) {
-  if (!roster().some(p=>p.id===id)) return;
+  const player=roster().find(p=>p.id===id);
+  if (!player) return;
+  if (destination !== 'remove' && tacticalPlayerIsInjured(player)) { message('Ce joueur est blessé et ne peut pas être sélectionné dans la formation.'); return; }
   const sourceSlot=Object.keys(composition.assignments).find(key=>composition.assignments[key]===id);
   if (destination === 'remove') {
     if (sourceSlot) delete composition.assignments[sourceSlot];
@@ -114,8 +120,8 @@ function pitchArtwork() {
   return `<svg class="tactical-lines" viewBox="0 0 680 1000" preserveAspectRatio="none" aria-hidden="true"><rect x="16" y="16" width="648" height="968"/><path d="M16 500H664 M92 16V180H588V16 M92 984V820H588V984 M235 16V78H445V16 M235 984V922H445V984"/><circle cx="340" cy="500" r="104"/><path d="M250 180Q340 260 430 180 M250 820Q340 740 430 820"/><circle cx="340" cy="500" r="4"/><circle cx="340" cy="125" r="4"/><circle cx="340" cy="875" r="4"/></svg>`;
 }
 function tacticalPlayerCard(player, place='available') {
-  const role=tacticalRole(player), status=place==='starter'?'Titulaire':place==='bench'?'Remplaçant':'Disponible';
-  return `<article class="tactical-player ${role} ${place} ${composition.captainId===player.id?'captain':''}" draggable="true" data-tactical-player="${esc(player.id)}" title="Glisser ${esc(label(player))}">${photo(player.photo,label(player),'tactical-player-photo')}${composition.captainId===player.id?'<span class="tactical-captain-badge">C</span>':''}<div><strong>${esc(label(player))}</strong><small>${esc(primaryPosition(player)||'Poste à définir')}${secondaryPositions(player).length?` · ${esc(secondaryPositions(player).join('/'))}`:''} · ${status}</small></div><div class="tactical-card-actions">${place==='available'?`<button type="button" data-tactical-add="${esc(player.id)}" title="Ajouter au banc">＋</button>`:`<button type="button" data-tactical-remove="${esc(player.id)}" title="Retirer de la sélection">×</button>`}</div></article>`;
+  const role=tacticalRole(player), status=place==='starter'?'Titulaire':place==='bench'?'Remplaçant':'Disponible', availability=playerAvailability(player), injured=tacticalPlayerIsInjured(player), stateStatus=injured?'injured':availability.status, info=positionInfo(primaryPosition(player));
+  return `<article class="tactical-player ${role} ${place} ${injured?'injured':''} ${composition.captainId===player.id?'captain':''}" draggable="${!injured}" data-tactical-player="${esc(player.id)}" title="${injured?'Blessé : joueur indisponible pour la formation':`Glisser ${esc(label(player))}`}" aria-disabled="${injured}"><div class="tactical-player-visual">${photo(player.photo,label(player),'tactical-player-photo')}${injured?'<span class="tactical-injury-badge" aria-label="Blessé">⚕</span>':''}</div>${composition.captainId===player.id?'<span class="tactical-captain-badge">C</span>':''}<div><strong>${esc(label(player))}</strong><small class="tactical-player-position"><i aria-hidden="true">${info?.icon||'◉'}</i> ${esc(primaryPosition(player)||'Poste à définir')}${secondaryPositions(player).length?` · ${esc(secondaryPositions(player).join('/'))}`:''} · ${status}</small>${injured||availability.status!=='available'?`<em class="player-state ${stateStatus}" title="${esc(injured?'Blessé':playerAvailabilityLabel(player))}">${injured?'⚕ BLESSÉ · INDISPONIBLE':availability.status==='suspended'?'⛔ Suspendu':'! Indisponible'}</em>`:''}</div><div class="tactical-card-actions">${place==='available'&&!injured?`<button type="button" data-tactical-add="${esc(player.id)}" title="Ajouter au banc">＋</button>`:place!=='available'?`<button type="button" data-tactical-remove="${esc(player.id)}" title="Retirer de la sélection">×</button>`:''}</div></article>`;
 }
 function tacticalMiniPitch(system) {
   return `<svg class="tactical-mini-pitch" viewBox="0 0 100 146" aria-hidden="true"><rect x="2" y="2" width="96" height="142" rx="4"/><path d="M2 73H98 M23 2V25H77V2 M23 144V121H77V144 M38 2V12H62V2 M38 144V134H62V144"/><circle cx="50" cy="73" r="15"/>${tacticalSlots(system).map(slot=>`<circle class="mini-player" cx="${slot.x}" cy="${slot.y*1.46}" r="3.5"/>`).join('')}</svg>`;
@@ -124,12 +130,11 @@ function tacticalMatchPicker() {
   const selected=fixtures().find(match=>match.id===composition.matchId);
   const home=club(selected?.homeClubId),away=club(selected?.awayClubId);
   const scoreKnown=Number.isInteger(selected?.homeScore)&&Number.isInteger(selected?.awayScore),played=selected?.status==='played';
-  const options=fixtures().map(m=>{const scored=Number.isInteger(m.homeScore)&&Number.isInteger(m.awayScore),result=m.status==='played'&&scored?` · ${m.homeScore}–${m.awayScore}`:'';return `<option value="${esc(m.id)}" ${m.id===composition.matchId?'selected':''}>${esc(club(m.homeClubId)?.name||'Club')} – ${esc(club(m.awayClubId)?.name||'Club')}${result} · ${esc(date(m.date))}${m.time?` · ${esc(m.time)}`:''}</option>`}).join('');
   const center=played?`<span class="tactical-match-score ${scoreKnown?'known':'missing'}"><b>${scoreKnown?`${selected.homeScore} – ${selected.awayScore}`:'— – —'}</b><small>${scoreKnown?'TERMINÉ':'SCORE À RENSEIGNER'}</small></span>`:'<span class="tactical-match-versus">VS</span>';
-  return `<div class="tactical-match-picker"><div class="tactical-control-title"><span class="tactical-control-icon">⚽</span><div><span class="panel-label">FEUILLE DE MATCH</span><h2>Rencontre</h2></div></div><label for="tactical-match-select">Choisir une rencontre</label><select id="tactical-match-select" name="tactical-match"><option value="">Sélectionner un match</option>${options}</select>${selected?`<div class="tactical-match-summary ${played?'played':'upcoming'}"><div>${logo(home,'tactical-match-logo')}<strong>${esc(home?.name||'Club domicile')}</strong></div>${center}<div>${logo(away,'tactical-match-logo')}<strong>${esc(away?.name||'Club visiteur')}</strong></div><small>${played?'🏁':'📅'} ${played?'Match joué':'Coup d’envoi'} · ${esc(date(selected.date))}${selected.time?` · ${esc(selected.time)}`:''}${selected.competition?` · ${esc(selected.competition)}`:''}</small></div>`:'<p class="tactical-match-empty">Sélectionne la rencontre pour préparer et enregistrer sa composition.</p>'}</div>`;
+  return `<div class="tactical-match-picker"><div class="tactical-control-title"><span class="tactical-control-icon">⚽</span><div><span class="panel-label">FEUILLE DE MATCH</span><h2>Rencontre</h2></div></div>${selected?`<div class="tactical-match-summary ${played?'played':'upcoming'}"><div>${logo(home,'tactical-match-logo')}<strong>${esc(home?.name||'Club domicile')}</strong></div>${center}<div>${logo(away,'tactical-match-logo')}<strong>${esc(away?.name||'Club visiteur')}</strong></div><small>${played?'🏁':'📅'} ${played?'Match joué':'Coup d’envoi'} · ${esc(date(selected.date))}${selected.time?` · ${esc(selected.time)}`:''}${selected.competition?` · ${esc(selected.competition)}`:''}</small></div>`:'<p class="tactical-match-empty">Choisis une rencontre dans la barre du haut pour préparer sa composition.</p>'}</div>`;
 }
 function tacticalFormationPicker() {
-  return `<div class="tactical-formation-picker"><div class="tactical-control-title"><span class="tactical-control-icon formation-icon">▦</span><div><span class="panel-label">SCHÉMA TACTIQUE</span><h2>Formation</h2></div></div><details class="tactical-formation-menu"><summary><span>${tacticalMiniPitch(composition.formation)}<span><b>${esc(composition.formation)}</b><small>${Object.keys(composition.assignments).length} / 11 titulaires · Choisir une formation</small></span></span><i>⌄</i></summary><div class="tactical-formation-options" role="group" aria-label="Choisir une formation">${Object.keys(tacticalSystems).map(system=>`<button type="button" class="tactical-formation-option ${system===composition.formation?'selected':''}" data-tactical-system="${system}" aria-pressed="${system===composition.formation}">${tacticalMiniPitch(system)}<b>${system}</b></button>`).join('')}</div></details><p>Ouvre le choix pour comparer les formations sur le terrain.</p></div>`;
+  return `<div class="tactical-formation-picker"><div class="tactical-control-title"><span class="tactical-control-icon formation-icon">▦</span><div><span class="panel-label">SCHÉMA TACTIQUE</span><h2>Formation</h2></div></div><div class="tactical-formation-choice"><div><label for="tactical-system-select">Choisir une formation</label><select id="tactical-system-select" name="tactical-system">${Object.keys(tacticalSystems).map(system=>`<option value="${esc(system)}" ${system===composition.formation?'selected':''}>${esc(system)}</option>`).join('')}</select><p class="tactical-formation-count">${Object.keys(composition.assignments).length} / 11 titulaires</p></div><figure class="tactical-formation-preview" aria-label="Aperçu de la formation ${esc(composition.formation)}">${tacticalMiniPitch(composition.formation)}<figcaption>Aperçu <b>${esc(composition.formation)}</b></figcaption></figure></div></div>`;
 }
 function tacticalCoachName(item) {
   const player = state.players.find(record => record.id === item.coachPlayerId);
@@ -140,22 +145,22 @@ function tacticalStaffPicker(){
   const starters=Object.values(composition.assignments||{}).map(id=>state.players.find(player=>player.id===id)).filter(Boolean).sort((a,b)=>label(a).localeCompare(label(b),'fr'));
   const captain=starters.find(player=>player.id===composition.captainId);
   const coaches = roster().slice().sort((a,b)=>label(a).localeCompare(label(b),'fr'));
-  return `<div class="tactical-staff-picker"><div class="tactical-staff-title"><span>★</span><div><span class="panel-label">ENCADREMENT & LEADERSHIP</span><h2>Coach et capitaine</h2></div></div>
+  return `<div class="tactical-staff-bar"><div class="tactical-staff-heading"><span>★</span><div><span>ENCADREMENT & LEADERSHIP</span><h2>Coach et capitaine</h2></div></div>
     <div class="tactical-coach-fields"><label><span>Coach</span><select name="tactical-coach-player"><option value="">Saisir un nom</option>${coaches.map(player=>`<option value="${esc(player.id)}" ${composition.coachPlayerId===player.id?'selected':''}>${esc(label(player))} · ${esc(primaryPosition(player)||'—')}</option>`).join('')}</select></label>
-    ${composition.coachPlayerId ? '' : `<label><span class="visually-hidden">Nom du coach</span><input name="tactical-coach" value="${esc(composition.coachName||'')}" placeholder="Nom du coach"></label>`}</div>
+    ${composition.coachPlayerId ? '' : `<label><span>Nom du coach</span><input name="tactical-coach" value="${esc(composition.coachName||'')}" placeholder="Saisir un nom"></label>`}</div>
     <label><span>Capitaine</span><select name="tactical-captain"><option value="">Choisir parmi les titulaires</option>${starters.map(player=>`<option value="${esc(player.id)}" ${composition.captainId===player.id?'selected':''}>${esc(label(player))} · ${esc(primaryPosition(player)||'Poste à définir')}</option>`).join('')}</select></label>
-    <div class="tactical-leadership-preview"><span class="leadership-coach">${composition.coachPlayerId ? 'JOUEUR-COACH' : 'COACH'} <b>${esc(tacticalCoachName(composition)||'À définir')}</b></span><span class="leadership-captain"><i>C</i> <b>${esc(captain?label(captain):'À choisir')}</b></span></div></div>`;
+    <div class="tactical-staff-statuses"><div><span>${composition.coachPlayerId ? 'Joueur-coach retenu' : 'Coach retenu'}</span><b class="tactical-staff-coach">${esc(tacticalCoachName(composition)||'À définir')}</b></div><div><span>Capitaine retenu</span><b class="tactical-staff-captain"><i aria-hidden="true">C</i>${esc(captain?label(captain):'À choisir')}</b></div></div><button type="button" class="btn-primary tactical-staff-save" data-tactical-save>💾 ENREGISTRER LA COMPOSITION</button></div>`;
+}
+function tacticalRosterCards(players, placeForPlayer=()=> 'available') {
+  return `<div class="tactical-roster-cards tactical-unified-roster">${players.map(player=>tacticalPlayerCard(player,placeForPlayer(player))).join('')}</div>`;
 }
 function formationEditor() {
   tacticalEnsure();
   const slots=tacticalSlots(composition.formation), selected=new Set(composition.participantIds);
-  const groups=[...positions,'À définir'].map(role=>{
-    const players=roster().filter(p=>(primaryPosition(p)||'À définir')===role);
-    if (!players.length) return '';
-    const info=positionInfo(role);return `<section class="tactical-roster-group ${tacticalRole(players[0])}"><h3>${info?.icon||'◉'} ${esc(info?`${info.code} · ${info.label}`:'À définir')} <span>${players.length}</span></h3><div class="tactical-roster-cards">${players.map(p=>tacticalPlayerCard(p,composition.benchIds.includes(p.id)?'bench':selected.has(p.id)?'starter':'available')).join('')}</div></section>`;
-  }).join('');
+  const players=roster().slice().sort((a,b)=>positions.indexOf(primaryPosition(a))-positions.indexOf(primaryPosition(b))||label(a).localeCompare(label(b),'fr'));
+  const playerCards=tacticalRosterCards(players,p=>composition.benchIds.includes(p.id)?'bench':selected.has(p.id)?'starter':'available');
   const bench=composition.benchIds.map(id=>state.players.find(p=>p.id===id)).filter(Boolean);
-  return `${header('Formation <span>& composition.</span>','Choisis une rencontre et place tes joueurs sur les postes du terrain.', '<button class="btn-primary" data-tactical-save>💾 ENREGISTRER</button>')}<section class="panel tactical-controls">${tacticalMatchPicker()}${tacticalFormationPicker()}${tacticalStaffPicker()}</section><div class="tactical-workspace"><div class="tactical-left"><section class="panel tactical-field-panel"><div class="tactical-panel-heading"><div><span class="panel-label">COMPOSITION</span><h2>Terrain · ${esc(composition.formation)}</h2></div><span><i class="fit-dot natural"></i> naturel · <i class="fit-dot secondary"></i> secondaire · <i class="fit-dot compatible"></i> compatible · <i class="fit-dot out"></i> hors poste</span></div><div class="tactical-pitch">${pitchArtwork()}${slots.map(slot=>{const player=state.players.find(p=>p.id===composition.assignments[slot.id]),fit=player?playerCanPlay(player,slot.role):'';return `<div class="tactical-slot ${tacticalRole({position:slot.role})} ${player?'occupied':''} ${fit} ${composition.captainId===player?.id?'captain':''}" data-tactical-slot="${slot.id}" style="left:${slot.x}%;top:${slot.y}%" title="${esc(positionName(slot.role))}${player?` · ${fit==='natural'?'Poste naturel':fit==='secondary'?'Poste secondaire':fit==='compatible'?'Même ligne':'Hors poste'}`:''}">${player?`<div draggable="true" data-tactical-player="${esc(player.id)}" class="tactical-pitch-player">${photo(player.photo,label(player),'tactical-pitch-photo')}${composition.captainId===player.id?'<span class="tactical-captain-badge">C</span>':''}<strong>${esc(label(player))}</strong><small>${esc(slot.role)}</small></div>`:`<span>＋</span><small>${esc(slot.role)}</small>`}</div>`}).join('')}</div></section><section class="panel tactical-bench" data-tactical-bench><div class="tactical-panel-heading"><div><span class="panel-label">GROUPE DE MATCH</span><h2>🪑 Banc de touche</h2></div><span>${bench.length} remplaçant${bench.length===1?'':'s'}</span></div><div class="tactical-bench-cards">${bench.length?bench.map(p=>tacticalPlayerCard(p,'bench')).join(''):'<p>Glisse ici les joueurs remplaçants, ou utilise le bouton ＋ de leur fiche.</p>'}</div></section></div><aside class="panel tactical-roster"><div class="tactical-panel-heading"><div><span class="panel-label">ÉQUIPE ACTIVE</span><h2>Effectif par poste FIFA</h2></div><span>${roster().length} joueurs</span></div><p class="tactical-help">Glisse une fiche vers le terrain ou le banc. La couleur du contour indique l’adaptation au poste demandé.</p>${groups||'<p>Aucun joueur dans cette équipe.</p>'}</aside></div>`;
+  return `${header('Formation <span>& composition.</span>','La rencontre choisie en haut de l’application est utilisée pour cette composition.', '<button class="btn-primary" data-tactical-save>💾 ENREGISTRER</button>')}<section class="panel tactical-controls">${tacticalMatchPicker()}${tacticalFormationPicker()}${tacticalStaffPicker()}</section><div class="tactical-workspace"><div class="tactical-left"><section class="panel tactical-field-panel"><div class="tactical-panel-heading"><div><span class="panel-label">COMPOSITION</span><h2>Terrain · ${esc(composition.formation)}</h2></div><span><i class="fit-dot natural"></i> naturel · <i class="fit-dot secondary"></i> secondaire · <i class="fit-dot compatible"></i> compatible · <i class="fit-dot out"></i> hors poste</span></div><div class="tactical-pitch">${pitchArtwork()}${slots.map(slot=>{const player=state.players.find(p=>p.id===composition.assignments[slot.id]),fit=player?playerCanPlay(player,slot.role):'';return `<div class="tactical-slot ${tacticalRole({position:slot.role})} ${player?'occupied':''} ${fit} ${composition.captainId===player?.id?'captain':''}" data-tactical-slot="${slot.id}" style="left:${slot.x}%;top:${slot.y}%" title="${esc(positionName(slot.role))}${player?` · ${fit==='natural'?'Poste naturel':fit==='secondary'?'Poste secondaire':fit==='compatible'?'Même ligne':'Hors poste'}`:''}">${player?`<div draggable="true" data-tactical-player="${esc(player.id)}" class="tactical-pitch-player">${photo(player.photo,label(player),'tactical-pitch-photo')}${composition.captainId===player.id?'<span class="tactical-captain-badge">C</span>':''}<strong>${esc(label(player))}</strong><small>${esc(slot.role)}</small></div>`:`<span>＋</span><small>${esc(slot.role)}</small>`}</div>`}).join('')}</div></section><section class="panel tactical-bench" data-tactical-bench><div class="tactical-panel-heading"><div><span class="panel-label">GROUPE DE MATCH</span><h2>🪑 Banc de touche</h2></div><span>${bench.length} remplaçant${bench.length===1?'':'s'}</span></div><div class="tactical-bench-cards">${bench.length?bench.map(p=>tacticalPlayerCard(p,'bench')).join(''):'<p>Glisse ici les joueurs remplaçants, ou utilise le bouton ＋ de leur fiche.</p>'}</div></section></div><aside class="panel tactical-roster"><div class="tactical-panel-heading"><div><span class="panel-label">ÉQUIPE ACTIVE</span><h2>Effectif par poste FIFA</h2></div><span>${roster().length} joueurs</span></div><p class="tactical-help">Glisse une fiche vers le terrain ou le banc. Les icônes indiquent le poste de chaque joueur.</p>${playerCards||'<p>Aucun joueur dans cette équipe.</p>'}</aside></div>`;
 }
 
 const svgEscape = value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
@@ -255,7 +260,7 @@ function studioEditor() {
   studioImageUrl = '';
   const templates=[['club','📊','Statistiques du club','Résultats et effectif'],['standings','🏅','Classement du championnat','Tableau manuel de l’équipe active'],['coach','🏆','Classements du coach','Gardiens, postes et performances'],['bestteam','⭐','Équipe type','Proposition calculée pour la saison'],['results','📅','Résultats des matchs','Scores de la saison'],['players','⚽','Statistiques des joueurs','Matchs, buts, passes et cartons'],['formation','📋','Composition d’équipe','Terrain et banc de touche']];
   const formations=state.formations.filter(item=>item.teamId===activeTeam()?.id && (item.seasonId||'')===activeSeasonId());
-  if (!formations.some(item=>item.id===studioCompositionId)) studioCompositionId=formations[0]?.id||'';
+  if (!formations.some(item=>item.id===studioCompositionId)) studioCompositionId=formations.find(item=>item.matchId===appCurrentMatch()?.id)?.id||'';
   const selected=templates.find(item=>item[0]===studioLayout)||templates[0];
   studioLayout = selected[0];
   const generation=++studioGeneration;
@@ -300,7 +305,7 @@ async function studioExportPng() {
 content.addEventListener('change',event=>{
   if(event.target.name==='tactical-match'){
     const matchId=event.target.value, existing=state.formations.find(item=>item.teamId===activeTeam()?.id&&(item.seasonId||'')===activeSeasonId()&&item.matchId===matchId),match=fixtures().find(item=>item.id===matchId);
-    composition=tacticalNormalize(existing||{matchId,formation:composition.formation,participantIds:match?.participantIds||[]});render();
+    appChooseMatch(matchId);render();
   } else if(event.target.name==='tactical-captain') {
     composition.captainId=event.target.value;render();
   } else if(event.target.name==='tactical-coach-player') {
@@ -308,9 +313,9 @@ content.addEventListener('change',event=>{
   } else if(event.target.name==='tactical-system') {
     const previous={...composition,formation:event.target.value,assignments:{},benchIds:[...composition.benchIds]};
     composition=tacticalNormalize(previous);render();
-  } else if(event.target.name==='studio-composition') { studioCompositionId=event.target.value;render(); }
+  } else if(event.target.name==='studio-composition') { const saved=state.formations.find(item=>item.id===event.target.value);if(saved)appChooseMatch(saved.matchId);studioCompositionId=event.target.value;render(); }
 },true);
-content.addEventListener('input',event=>{if(event.target.name==='tactical-coach'){composition.coachName=event.target.value;const preview=content.querySelector('.leadership-coach b');if(preview)preview.textContent=event.target.value.trim()||'À définir'}},true);
+content.addEventListener('input',event=>{if(event.target.name==='tactical-coach'){composition.coachName=event.target.value;const preview=content.querySelector('.tactical-staff-coach');if(preview)preview.textContent=event.target.value.trim()||'À définir'}},true);
 content.addEventListener('click',async event=>{
   const button=event.target.closest('button');if(!button)return;
   try {
@@ -326,6 +331,8 @@ content.addEventListener('click',async event=>{
 },true);
 content.addEventListener('dragstart',event=>{
   const card=event.target.closest('[data-tactical-player]');if(!card)return;
+  const player=state.players.find(item=>item.id===card.dataset.tacticalPlayer);
+  if (tacticalPlayerIsInjured(player)) { event.preventDefault(); message('Ce joueur est blessé et ne peut pas être sélectionné dans la formation.'); return; }
   event.dataTransfer.setData('text/plain',card.dataset.tacticalPlayer);event.dataTransfer.effectAllowed='move';
 },true);
 content.addEventListener('dragover',event=>{

@@ -87,20 +87,20 @@ function studioStatsPoster(layout, { text, fit, picture }) {
       totals.get(b.id).goals - totals.get(a.id).goals || totals.get(b.id).assists - totals.get(a.id).assists ||
       label(a).localeCompare(label(b), 'fr'));
     if (!list.length) continue;
-    const rowHeight = 49, [fill, foreground] = colors[color];
-    body += `${rect(margin, y, contentWidth, 86 + list.length * rowHeight, '#fff', 15)}
-      ${rect(margin, y, contentWidth, 43, fill, 12)}${text(margin + 16, y + 28, title, 20, foreground, 800)}
-      ${caption(margin + 16, y + 67, 'Joueur')}${columns.map(([heading, x, shade]) => text(x, y + 67, heading, 14, colors[shade][1], 750, 'middle')).join('')}`;
-    y += 75;
+    const compactPlayers=!isClub, rowHeight = compactPlayers ? 41 : 49, [fill, foreground] = colors[color];
+    body += `${rect(margin, y, contentWidth, (compactPlayers?70:86) + list.length * rowHeight, '#fff', 15)}
+      ${rect(margin, y, contentWidth, compactPlayers?35:43, fill, 12)}${text(margin + 16, y + (compactPlayers?24:28), title, compactPlayers?17:20, foreground, 800)}
+      ${caption(margin + 16, y + (compactPlayers?57:67), 'Joueur')}${columns.map(([heading, x, shade]) => text(x, y + (compactPlayers?57:67), heading, compactPlayers?12:14, colors[shade][1], 750, 'middle')).join('')}`;
+    y += compactPlayers ? 65 : 75;
     for (const [index, player] of list.entries()) {
       const values = totals.get(player.id);
       const numbers = [values.matchesPlayed, values.goals, values.assists, values.yellowCards, values.redCards, values.whiteCards];
       body += `${rect(margin + 7, y, contentWidth - 14, rowHeight - 3, index % 2 ? '#fff' : '#f7f9fd', 7)}
-        ${picture(player.photo, margin + 17, y + 4, 33, 38, initials(label(player)), 'xMidYMin')}
-        ${text(margin + 61, y + 28, fit(label(player), 36), 17, ink, 750)}
-        ${text(461, y + 28, primaryPosition(player) || '—', 15, foreground, 800, 'middle')}
-        ${columns.map(([, x, shade], i) => `${rect(x - 25, y + 8, 50, 29, colors[shade][0], 8)}
-          ${text(x, y + 28, numbers[i], 16, colors[shade][1], 800, 'middle')}`).join('')}`;
+        ${picture(player.photo, margin + 17, y + (compactPlayers?3:4), 33, compactPlayers?33:38, initials(label(player)), 'xMidYMin')}
+        ${text(margin + 61, y + (compactPlayers?25:28), fit(label(player), 30), compactPlayers?14:17, ink, 750)}
+        ${text(461, y + (compactPlayers?25:28), primaryPosition(player) || '—', compactPlayers?13:15, foreground, 800, 'middle')}
+        ${columns.map(([, x, shade], i) => `${rect(x - 25, y + (compactPlayers?6:8), 50, compactPlayers?25:29, colors[shade][0], 8)}
+          ${text(x, y + (compactPlayers?23:28), numbers[i], compactPlayers?14:16, colors[shade][1], 800, 'middle')}`).join('')}`;
       y += rowHeight;
     }
     y += 23;

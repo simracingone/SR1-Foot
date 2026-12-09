@@ -96,7 +96,7 @@ function editMatchEvents(match, clubId, action) {
 }
 
 function applyLiveCommand(match, command, context) {
-  if (match.status === 'played') throw Error('Cette rencontre est déjà terminée.');
+  if (match.status === 'played' && !['action', 'edit-event', 'delete-event', 'edit-event-time', 'clock-set', 'clock-reset', 'undo'].includes(command.type)) throw Error('Cette rencontre est déjà terminée.');
   const { clubId, rosterIds, formation, now, newId } = context;
   const clock = liveClockFor(match);
   const elapsed = liveElapsed(clock, now);
@@ -105,6 +105,16 @@ function applyLiveCommand(match, command, context) {
   const freeze = () => ({ ...clock, elapsedSeconds: elapsed, startedAt: null });
   const history = match.liveUndo || [];
   const eventTime = () => {
+    if (Number.isInteger(command.manualMinute)) {
+      const minute = Math.max(0, command.manualMinute);
+      const added = Number.isInteger(command.manualAdded) ? Math.max(0, command.manualAdded) : 0;
+      const seconds = (minute + added) * 60;
+      return { minute, added, elapsedSeconds: seconds, recordedAt: new Date(now).toISOString(), source: 'correction' };
+    }
+    if (Number.isInteger(command.manualSeconds)) {
+      const seconds = Math.max(0, command.manualSeconds);
+      return { minute: Math.floor(seconds / 60), added: 0, elapsedSeconds: seconds, recordedAt: new Date(now).toISOString(), source: 'correction' };
+    }
     const display = liveDisplaySeconds(clock, now);
     const limit = clock.halfMinutes * (clock.phase === 'second' ? 2 : 1);
     const minute = Math.ceil(display / 60);
@@ -115,6 +125,27 @@ function applyLiveCommand(match, command, context) {
     ...editMatchEvents(match, clubId, { event, previous }),
     liveUndo: [...history.slice(-39), { event, previous }]
   });
+  if (command.type === 'edit-event-time') {
+    const current = liveEventModel.matchTimeline(match, clubId).find(event => event.id === command.id);
+    if (!current) throw Error('Cet événement n’existe plus.');
+    const seconds = Number(command.seconds);
+    if (!Number.isInteger(seconds) || seconds < 0) throw Error('Saisis une minute valide.');
+    return saveEvent({ ...current, minute: Math.floor(seconds / 60), added: 0, elapsedSeconds: seconds, recordedAt: new Date(now).toISOString(), source: 'correction' }, current);
+  }
+  if (command.type === 'edit-event') {
+    const current = liveEventModel.matchTimeline(match, clubId).find(event => event.id === command.id);
+    const event = command.event;
+    if (!current || !event || event.id !== current.id || !Object.hasOwn(liveEventModel.matchEventTypes, event.type)) throw Error('Action à corriger invalide.');
+    const minute = Number(event.minute);
+    const added = Number(event.added || 0);
+    if (!Number.isInteger(minute) || minute < 0 || !Number.isInteger(added) || added < 0) throw Error('Minute ou temps additionnel invalide.');
+    return saveEvent({ ...current, ...event, minute, added, elapsedSeconds: (minute + added) * 60, recordedAt: new Date(now).toISOString(), source: 'correction' }, current);
+  }
+  if (command.type === 'delete-event') {
+    const current = liveEventModel.matchTimeline(match, clubId).find(event => event.id === command.id);
+    if (!current) throw Error('Cette action n’existe plus.');
+    return { ...editMatchEvents(match, clubId, { id: current.id, previous: current }), liveUndo: [...history.slice(-39), { event: null, previous: current }] };
+  }
   if (command.type === 'lineup') {
     if (match.liveStarted) throw Error('La feuille de match est verrouillée depuis le coup d’envoi.');
     const roster = new Set(rosterIds);
@@ -167,7 +198,7 @@ function applyLiveCommand(match, command, context) {
   }
   if (command.type !== 'action') throw Error('Action inconnue.');
   if (!match.liveStarted) throw Error('Démarre le chronomètre avant de saisir une action.');
-  if (clock.phase === 'ended') throw Error('Le chronomètre est terminé.');
+  if (clock.phase === 'ended' && !Number.isInteger(command.manualSeconds)) throw Error('Indique la minute de correction.');
   const type = command.eventType;
   const opponent = command.opponent === true;
   const playerId = opponent ? '' : command.playerId;

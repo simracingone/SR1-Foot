@@ -1,0 +1,14 @@
+.standing-table tbody tr.standing-zone-promotion{--zone:#1c995c;background:#e8f7ee!important}
+.standing-table tbody tr.standing-zone-risk{--zone:#d88b11;background:#fff3dc!important}
+.standing-table tbody tr.standing-zone-relegation{--zone:#da4558;background:#ffedf0!important}
+.standing-table tbody tr.standing-zone-europe{--zone:#3973d6;background:#edf3ff!important}
+.standing-table tbody tr.standing-zone-qualifying{--zone:#8661c2;background:#f3edfc!important}
+.standing-table tbody tr[class*="standing-zone-"] td:first-child{box-shadow:inset 4px 0 var(--zone)}
+.standing-table tbody tr[class*="standing-zone-"] .standing-rank{background:var(--zone);color:white}
+.standing-table tbody tr.standing-own-row .standing-club b{font-weight:900;text-decoration:underline;text-underline-offset:3px}
+.standing-zone-legend{display:flex;flex-wrap:wrap;gap:9px 18px;margin:0 0 12px;color:#42536b;font-size:11px}
+.standing-zone-legend span{display:inline-flex;align-items:center;gap:6px}
+.standing-zone-legend small{width:100%;color:#748196}
+.standing-zone-key{display:inline-block;width:11px;height:11px;border-radius:3px}
+.standing-zone-key.promotion{background:#1c995c}.standing-zone-key.risk{background:#d88b11}.standing-zone-key.relegation{background:#da4558}.standing-zone-key.europe{background:#3973d6}.standing-zone-key.qualifying{background:#8661c2}
+.standing-legend{flex-wrap:wrap}

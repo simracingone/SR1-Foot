@@ -259,7 +259,11 @@ ipcMain.handle('mobile:export-preparation', async event => {
   const data = {
     teams: await readCollection('teams'),
     players: await readCollection('players'),
-    clubs: await readCollection('clubs')
+    clubs: await readCollection('clubs'),
+    matches: await readCollection('matches'),
+    formations: await readCollection('formations'),
+    seasons: await readCollection('seasons'),
+    settings: await readCollection('settings')
   };
   const bundle = {
     format: 'sr1-foot-mobile-preparation',
@@ -281,7 +285,7 @@ ipcMain.handle('mobile:export-preparation', async event => {
   const temporary = `${destination}.tmp`;
   await fs.writeFile(temporary, bytes);
   await fs.rename(temporary, destination);
-  event.sender.send('notification:add', { type: 'success', title: 'Préparation mobile créée', message: `${path.basename(destination)} contient ${data.teams.length} équipes et ${data.players.length} joueurs.`, page: 'settings' });
+  event.sender.send('notification:add', { type: 'success', title: 'Préparation mobile créée', message: `${path.basename(destination)} contient les équipes, joueurs et rencontres préparés.`, page: 'settings' });
   return { canceled: false, filePath: destination, sizeBytes: bytes.length, teams: data.teams.length, players: data.players.length, clubs: data.clubs.length, images: bundle.assets.length };
 });
 

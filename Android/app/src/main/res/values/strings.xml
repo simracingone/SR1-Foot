@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="storage_error">Les données locales n’ont pas pu être ouvertes. Elles ont été conservées.\n\n%1$s</string>
+    <string name="update_goal_score">Mettre à jour le score pour ce but</string>
+    <string name="starter_role">%1$s · Titulaire %2$d</string>
+    <string name="injured_player">%1$s · Blessé</string>
+</resources>

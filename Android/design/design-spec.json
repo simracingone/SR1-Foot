@@ -1,0 +1,109 @@
+{
+  "version": 3,
+  "platform": "Android native",
+  "targetDevice": "Samsung Galaxy A56",
+  "approvalWorkflow": "Intégration native directe du style validé ; arrêt des nouvelles maquettes à la demande de l’utilisateur",
+  "style": {
+    "status": "approved",
+    "referenceImage": "01-tableau-de-bord-valide.png",
+    "colors": {
+      "background": "#F5F8FC",
+      "surface": "#FFFFFF",
+      "border": "#DFE6EF",
+      "text": "#293E58",
+      "secondaryText": "#596B82",
+      "accent": "#395A82",
+      "positiveAction": "#25894F",
+      "injury": "#B73350"
+    },
+    "touchTargetMinDp": 48,
+    "spacingBaseDp": 8,
+    "cardRadiusDp": 14,
+    "navigation": ["Accueil : dix accès en deux colonnes", "Retour à l’accueil fixe dans les modules"],
+    "fieldSideUse": {"primaryButtonMinDp": 56, "quickEventHeightDp": 72, "keepAwakeInLiveMatch": true, "stableScrollAfterQuickAction": true},
+    "principles": [
+      "Dimensions et alignements cohérents",
+      "Icônes accompagnées de libellés",
+      "Joueurs en grille compacte, sans catégories de poste",
+      "Blessés inclus dans la grille avec badge sur la photo",
+      "Une blessure actuelle ne modifie pas les compositions historiques",
+      "Données fictives dans les maquettes, données privées conservées hors APK",
+      "Application locale, gratuite et sans services payants"
+    ],
+    "photoAspectRatio": "3:4",
+    "photoScale": "FIT_CENTER"
+  },
+  "modules": [
+    {
+      "id": "dashboard",
+      "label": "Tableau de bord",
+      "mockupStatus": "approved",
+      "implementationStatus": "native-style-integrated"
+    },
+    {
+      "id": "players",
+      "label": "Effectif et fiches joueurs",
+      "mockupStatus": "approved",
+      "mockupImage": "02-effectif-fiche-proposition-v1.png",
+      "approvedScreens": [
+        "Effectif",
+        "Fiche joueur"
+      ],
+      "implementationStatus": "native-style-integrated"
+    },
+    {
+      "id": "clubs",
+      "label": "Clubs et équipes",
+      "mockupStatus": "pending",
+      "implementationStatus": "native-style-integrated"
+    },
+    {
+      "id": "matches",
+      "label": "Rencontres et calendrier",
+      "mockupStatus": "pending",
+      "implementationStatus": "native-style-integrated"
+    },
+    {
+      "id": "live",
+      "label": "Faits de match / direct",
+      "mockupStatus": "pending",
+      "implementationStatus": "native-style-integrated"
+    },
+    {
+      "id": "standings",
+      "label": "Classement",
+      "mockupStatus": "pending",
+      "implementationStatus": "native-style-integrated"
+    },
+    {
+      "id": "statistics",
+      "label": "Statistiques",
+      "mockupStatus": "pending",
+      "implementationStatus": "native-style-integrated"
+    },
+    {
+      "id": "bestteam",
+      "label": "Équipe type",
+      "mockupStatus": "pending",
+      "implementationStatus": "native-style-integrated"
+    },
+    {
+      "id": "formation",
+      "label": "Formation et composition",
+      "mockupStatus": "pending",
+      "implementationStatus": "native-style-integrated"
+    },
+    {
+      "id": "settings",
+      "label": "Paramètres et sauvegardes",
+      "mockupStatus": "pending",
+      "implementationStatus": "native-style-integrated"
+    }
+  ],
+  "excludedModules": [
+    "Cartes joueurs / FUT",
+    "Studio graphique"
+  ],
+  "implementationVersion": "0.3.0",
+  "runtimeValidation": "pending-phone"
+}

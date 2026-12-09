@@ -4,7 +4,7 @@ function seasonControls() {
   if(!team)return '';
   const seasons=state.seasons.filter(item=>item.teamId===team.id);
   const current=activeSeasonId();
-  return `<div class="season-controls"><div><span class="panel-label">SAISON DE L’ÉQUIPE</span><p>Change de saison pour retrouver son effectif, ses rencontres et ses statistiques.</p></div><div class="season-controls-actions"><label><span class="visually-hidden">Saison active</span><select name="active-season"><option value="" ${!current?'selected':''}>Saison initiale</option>${seasons.map(item=>`<option value="${esc(item.id)}" ${current===item.id?'selected':''}>${esc(item.name)}</option>`).join('')}</select></label><button class="btn-secondary" type="button" data-season-new>＋ NOUVELLE SAISON</button></div></div>`;
+  return `<div class="season-controls"><div class="season-controls-actions"><label><span>Saison active</span><select name="active-season"><option value="" ${!current?'selected':''}>Saison initiale</option>${seasons.map(item=>`<option value="${esc(item.id)}" ${current===item.id?'selected':''}>${esc(item.name)}</option>`).join('')}</select></label><button class="btn-secondary" type="button" data-season-new>＋ NOUVELLE SAISON</button></div></div>`;
 }
 function seasonDialog() {
   const team=activeTeam();if(!team){message('Choisis d’abord une équipe.');return;}

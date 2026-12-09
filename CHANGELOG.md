@@ -1,5 +1,11 @@
 # Historique des versions
 
+## 1.3.0 — 9 décembre 2026
+
+- version Android native 0.4 fonctionnelle, avec interface tactile, effectif, compositions, calendrier, direct et statistiques ;
+- contrôles de compilation, Lint et règles métier Android intégrés ;
+- améliorations de l’interface PC/PWA pour les formations, faits de match, classements et tableaux de bord.
+
 ## 1.2.0 — 6 décembre 2026
 
 - préparation mobile depuis **Paramètres** : export des clubs, équipes, joueurs, identifiants, photos et logos dans un fichier `.sr1mobile.json` ;

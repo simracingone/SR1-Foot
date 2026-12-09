@@ -1,0 +1,29 @@
+/* Club, équipe et rencontre : même ligne de libellés, mêmes contrôles. */
+.topbar-context { flex:0 1 800px; gap:7px; }
+.topbar-context > label { flex:0 1 185px; min-width:0; margin:0; }
+.topbar-context > label:first-child { flex-basis:190px; min-width:0; }
+.topbar-context > .topbar-match-field { flex:1 1 330px; min-width:180px; }
+.topbar-context > .topbar-context-divider { flex:0 0 1px; }
+.topbar-context > label > span { display:block; height:12px; padding-left:8px; line-height:12px; }
+.topbar-context select { display:block; width:100%; min-width:0; height:28px; margin:0; padding:3px 25px 3px 8px; font-size:11px; line-height:20px; white-space:nowrap; text-overflow:ellipsis; }
+.topbar-context select:disabled { background:#f0f3f8; color:#718198; }
+.topbar:has(.topbar-match-field) { gap:16px; }
+.topbar:has(.topbar-match-field) .crumb { min-width:0; }
+@media(max-width:1500px) {
+  .topbar:has(.topbar-match-field) .connection { display:none; }
+  .topbar:has(.topbar-match-field) .crumb > span,.topbar:has(.topbar-match-field) .crumb > b { display:none; }
+  .topbar-context { flex-basis:690px; }
+}
+@media(max-width:1180px) {
+  .topbar:has(.topbar-match-field) { flex-wrap:wrap; height:auto; min-height:59px; padding-top:8px; padding-bottom:8px; gap:8px 14px; }
+  .topbar-context { flex-basis:100%; order:3; }
+  .topbar-context > .topbar-match-field { flex-basis:45%; min-width:0; }
+  .topbar-context > label:first-child,.topbar-context > label { min-width:0; }
+}
+@media(max-width:780px) {
+  .topbar-context { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:6px; }
+  .topbar-context > label > span { display:block; font-size:8px; }
+  .topbar-context > .topbar-match-field { grid-column:1/-1; }
+  .topbar-context > .topbar-context-divider { display:none; }
+  .topbar-context select { font-size:11px; }
+}

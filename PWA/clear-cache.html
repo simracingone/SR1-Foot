@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mise à jour SR1 Foot</title>
+<body style="font:18px Arial;text-align:center;padding:40px;background:#0b1220;color:white">
+  <p>Nettoyage de l’ancienne version…</p>
+  <script>
+    (async () => {
+      if (navigator.serviceWorker) {
+        const registrations = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(registrations.map(registration => registration.unregister()));
+      }
+      if (window.caches) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map(key => caches.delete(key)));
+      }
+      location.replace('./?v=5');
+    })();
+  </script>
+</body>
+</html>

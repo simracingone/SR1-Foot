@@ -6,8 +6,17 @@ const futMetricFields = [
   ['tackles','Tacles','🛡'],['interceptions','Interceptions','⚡'],['defensiveReturns','Retours déf.','↩'],['clearances','Sauvetages','🚧'],
   ['saves','Arrêts','🧤'],['physicalDuelsWon','Duels gagnés','💪'],['coachAdjustment','Bonus / malus','±']
 ];
+const futLevels = [
+  ['pace','VIT · Vitesse',['Lent','Normal','Rapide','Très rapide']],
+  ['shooting','TIR · Tir',['Tir faible','Tir correct','Bon tireur','Excellent tireur']],
+  ['passing','PAS · Passe',['Passes imprécises','Passes correctes','Bon passeur','Excellent passeur']],
+  ['dribbling','DRI · Dribble',['Peu à l’aise','À l’aise','Bon dribbleur','Excellent dribbleur']],
+  ['defending','DEF · Défense',['Défense faible','Défense correcte','Bon défenseur','Excellent défenseur']],
+  ['physical','PHY · Physique',['Physique faible','Physique correct','Solide','Très puissant']]
+];
+const futLevelValues = [20,40,60,80];
 
-function futPlayerCoachFields(player, team) {
+function futPlayerCoachFieldsLegacy(player, team) {
   const config = player.futSettingsByTeam?.[team?.id] || {};
   return `<div class="field full form-disclosure fut-coach-settings"><div class="form-section-heading"><span class="form-section-icon fut">★</span><span><b>Carte FUT · contrôle coach</b><small>Propre à ${esc(team?.name || 'l’équipe active')}</small></span></div><p>Laisse la note vide pour utiliser le calcul automatique. Les cartes Bronze, Argent et Or sont automatiques. Seul le coach peut attribuer une carte Bleue, Champion ou Rouge.</p><div class="fut-coach-fields">${field('futManualOverall','GEN manuelle',config.manualOverall??'','number','min="1" max="99" placeholder="Auto"')}${field('futAdjustment','Ajustement permanent',config.adjustment??0,'number','min="-10" max="10"')}<div class="field"><label>Carte spéciale attribuée par le coach</label><select name="futSpecialStyle"><option value="" ${!config.specialStyle?'selected':''}>Automatique</option><option value="blue" ${config.specialStyle==='blue'?'selected':''}>Bleue</option><option value="champion" ${config.specialStyle==='champion'?'selected':''}>Champion</option><option value="red" ${config.specialStyle==='red'?'selected':''}>Rouge</option></select></div></div></div>`;
 }
@@ -37,9 +46,11 @@ function futRating(player, data = stats().get(player.id) || {}) {
   const code = primaryPosition(player), keeper = isGoalkeeper(player), defensive = ['DC','DG','DD','DLD','DLG'].includes(code), midfield = ['MDC','MC','MOC','MD','MG'].includes(code);
   const weights = keeper ? [.04,.03,.18,.08,.48,.19] : defensive ? [.14,.05,.15,.09,.40,.17] : midfield ? [.13,.12,.27,.21,.14,.13] : [.20,.30,.15,.23,.04,.08];
   const discipline = per('yellowCards') * .3 + per('redCards') * 1.5 + per('whiteCards') * .4;
+  const config = player.futSettingsByTeam?.[activeTeam()?.id] || {};
+  for (const [key] of futLevels) if (futLevelValues.includes(Number(config.attributeLevels?.[key]))) attributes[key] = Number(config.attributeLevels[key]);
   const values = Object.values(attributes), automatic = futClamp(values.reduce((sum,value,index)=>sum+value*weights[index],0) +
     (data.coachAdjustment || 0) / Math.max(1, data.coachMatches || 0) - discipline);
-  const config = player.futSettingsByTeam?.[activeTeam()?.id] || {}, adjusted = futClamp(automatic + (Number(config.adjustment)||0));
+  const adjusted = futClamp(automatic + (Number(config.adjustment)||0));
   const overall = config.manualOverall !== null && config.manualOverall !== undefined && config.manualOverall !== '' ? futClamp(config.manualOverall,1,99) : adjusted;
   const automaticTier = overall >= 75 ? 'gold' : overall >= 65 ? 'silver' : 'bronze', specialStyle=['blue','champion','red'].includes(config.specialStyle)?config.specialStyle:'';
   const tier = specialStyle || automaticTier;
@@ -51,10 +62,10 @@ function futMiniRating(player, rating = futRating(player)) {
 }
 
 function futCard(player, compact = false, rating = futRating(player)) {
-  const a = rating.attributes;
+  const a = rating.attributes, availability = playerAvailability(player), stateLabel = playerAvailabilityLabel(player);
   return `<article class="fut-card ${rating.tier} ${compact?'compact':''}" data-fut-card="${esc(player.id)}">
     <div class="fut-card-glow"></div><header><div class="fut-card-meta"><b>${rating.overall}</b><span>GEN</span><em>${esc(primaryPosition(player)||'—')}</em>${logo(club(player.clubId||ownClub()),'fut-club-logo')}</div></header>
-    <div class="fut-player-image">${photo(player.photo,label(player),'fut-player-photo')}</div>
+    <div class="fut-player-image">${photo(player.photo,label(player),'fut-player-photo')}</div>${availability.status!=='available'?`<span class="fut-status-pill ${availability.status}">${availability.status==='injured'?'⚕ ':availability.status==='suspended'?'⛔ ':'! '}${stateLabel}</span>`:''}
     <h3>${esc(label(player))}</h3><div class="fut-divider"></div>
     <div class="fut-attributes"><span><b>${a.pace}</b> VIT</span><span><b>${a.shooting}</b> TIR</span><span><b>${a.passing}</b> PAS</span><span><b>${a.dribbling}</b> DRI</span><span><b>${a.defending}</b> DEF</span><span><b>${a.physical}</b> PHY</span></div>
     ${rating.specialStyle?`<small class="fut-card-mode">CARTE ${rating.specialStyle==='blue'?'BLEUE':rating.specialStyle==='champion'?'CHAMPION':'ROUGE'} · COACH</small>`:rating.manual?'<small class="fut-card-mode">NOTE COACH</small>':rating.adjustment?`<small class="fut-card-mode">AJUSTEMENT ${rating.adjustment>0?'+':''}${rating.adjustment}</small>`:'<small class="fut-card-mode">CALCUL AUTOMATIQUE</small>'}
@@ -83,3 +94,11 @@ async function futExportCard(player) {
 }
 
 content.addEventListener('click',async event=>{const selectPlayer=event.target.closest('[data-fut-player]');if(selectPlayer){event.preventDefault();event.stopImmediatePropagation();futSelectedPlayerId=selectPlayer.dataset.futPlayer;page='fut';render();return}const exportButton=event.target.closest('[data-export-fut]');if(exportButton){event.preventDefault();event.stopImmediatePropagation();const player=state.players.find(item=>item.id===exportButton.dataset.exportFut);if(!player)return;exportButton.disabled=true;try{const result=await futExportCard(player);if(!result.canceled)message('Carte FUT enregistrée en PNG.')}catch(error){message(`Export impossible : ${error.message}`)}finally{exportButton.disabled=false}}},true);
+
+function futPlayerCoachFields(player, team) {
+  const stateInfo=playerAvailability(player,team?.id);
+  const availability=`<div class="field full player-availability-settings"><div class="form-section-heading"><span class="form-section-icon">⚕</span><span><b>État actuel du joueur</b><small>Visible dans l’effectif et la composition</small></span></div>${select('availabilityStatus','État',[['available','Disponible'],['injured','Blessé'],['suspended','Suspendu'],['unavailable','Indisponible']],stateInfo.status)}${field('availabilitySince','Depuis le',stateInfo.since||'','date')}${field('availabilityNote','Détail',stateInfo.note||'','text','placeholder="Ex. Entorse · retour prévu le 18/12"')}</div>`;
+  const config=player.futSettingsByTeam?.[team?.id]||{};
+  const levels=`<div class="field full fut-level-settings"><div class="form-section-heading"><span class="form-section-icon fut">★</span><span><b>Caractéristiques FUT</b><small>Choisis un niveau par capacité, ou laisse le calcul des matchs.</small></span></div><p>Chaque choix fixe la statistique à 20, 40, 60 ou 80. La note GEN est recalculée selon le poste.</p><div class="fut-level-grid">${futLevels.map(([key,title,names])=>`<div class="field"><label for="fut-level-${key}">${title}</label><select id="fut-level-${key}" name="futLevel_${key}"><option value="">Calcul automatique</option>${names.map((name,index)=>`<option value="${futLevelValues[index]}" ${Number(config.attributeLevels?.[key])===futLevelValues[index]?'selected':''}>${name} · ${futLevelValues[index]}</option>`).join('')}</select></div>`).join('')}</div></div>`;
+  return availability+levels+`<details class="field full fut-advanced"><summary>Options avancées · GEN et carte spéciale</summary>${futPlayerCoachFieldsLegacy(player,team)}</details>`;
+}

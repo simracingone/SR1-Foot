@@ -11,11 +11,11 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
-  <title>SR1 Foot Mobile</title>
+  <title>SR1 Foot &gt; Tablette mode</title>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand"><span class="brand-mark">⚽</span><div><strong>SR1 Foot</strong><small>Mode mobile</small></div></div>
+    <div class="brand"><span class="brand-mark">⚽</span><div><strong>SR1 Foot</strong><small>Tablette mode</small></div></div>
     <span id="connection" class="status-pill">Hors connexion</span>
   </header>
 
@@ -24,7 +24,7 @@
   <nav class="bottom-nav" aria-label="Navigation principale">
     <button class="nav-item active" data-view="matches"><span>▣</span>Matchs</button>
     <button class="nav-item" data-view="new"><span>＋</span>Nouveau</button>
-    <button class="nav-item" data-view="settings"><span>⚙</span>Réglages</button>
+    <button class="nav-item" data-view="settings" type="button" onclick="window.sr1OpenSettings && window.sr1OpenSettings()"><span>⚙</span>Réglages</button>
   </nav>
   <div id="toast" class="toast" role="status" hidden></div>
   <script src="app.js"></script>

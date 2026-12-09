@@ -12,11 +12,15 @@
   <link rel="stylesheet" href="teams.css">
   <link rel="stylesheet" href="club-team-page.css">
   <link rel="stylesheet" href="standings.css">
+  <link rel="stylesheet" href="standing-zones.css">
   <link rel="stylesheet" href="backup-manager.css">
   <link rel="stylesheet" href="fut-cards.css">
   <link rel="stylesheet" href="match-events.css">
   <link rel="stylesheet" href="profile-dashboard.css">
   <link rel="stylesheet" href="notifications.css">
+  <link rel="stylesheet" href="facts-tablet.css">
+  <link rel="stylesheet" href="dashboard-layout.css">
+  <link rel="stylesheet" href="match-context.css">
 </head>
 <body>
 <div class="app-shell">
@@ -42,7 +46,7 @@
   </aside>
 
   <main class="main-area">
-    <header class="topbar"><div class="crumb"><img id="app-header-logo" class="app-header-logo" alt="Logo d’en-tête" hidden><span>MON CLUB</span><b>/</b><strong id="crumb-title">TABLEAU DE BORD</strong></div><div class="topbar-context" aria-label="Club et équipe chargés"><label><span>CLUB</span><select id="topbar-club-select" aria-label="Charger un club"></select></label><i class="topbar-context-divider"></i><label><span>ÉQUIPE</span><select id="topbar-team-select" aria-label="Charger une équipe"></select></label></div><div class="topbar-right"><span class="connection"><i></i> ENREGISTREMENT LOCAL</span><button id="notification-button" class="notification-button" type="button" title="Ouvrir le centre d’activité" aria-label="Ouvrir le centre d’activité et les notifications" aria-expanded="false"><span class="notification-button-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span><span class="notification-button-copy"><small>CENTRE</small><strong>ACTIVITÉ</strong></span><span id="notification-badge" class="notification-badge" hidden>0</span></button><span class="top-avatar">M</span></div></header>
+    <header class="topbar"><div class="crumb"><img id="app-header-logo" class="app-header-logo" alt="Logo d’en-tête" hidden><span>MON CLUB</span><b>/</b><strong id="crumb-title">TABLEAU DE BORD</strong></div><div class="topbar-context" aria-label="Club, équipe et rencontre sélectionnés"><label><span>CLUB</span><select id="topbar-club-select" aria-label="Charger un club"></select></label><i class="topbar-context-divider"></i><label><span>ÉQUIPE</span><select id="topbar-team-select" aria-label="Charger une équipe"></select></label><i class="topbar-context-divider"></i><label class="topbar-match-field"><span>RENCONTRE</span><select id="topbar-match-select" aria-label="Choisir la rencontre active"></select></label></div><div class="topbar-right"><span class="connection"><i></i> ENREGISTREMENT LOCAL</span><button id="notification-button" class="notification-button" type="button" title="Ouvrir le centre d’activité" aria-label="Ouvrir le centre d’activité et les notifications" aria-expanded="false"><span class="notification-button-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span><span class="notification-button-copy"><small>CENTRE</small><strong>ACTIVITÉ</strong></span><span id="notification-badge" class="notification-badge" hidden>0</span></button><span class="top-avatar">M</span></div></header>
     <div id="content" class="content"></div>
   </main>
 </div>
@@ -59,10 +63,12 @@
 <script src="match-events.js"></script>
 <script src="match-live.js"></script>
 <script src="match-events-ui.js"></script>
+<script src="fdm.js"></script>
 <script src="studio-stats.js"></script>
 <script src="formation-studio.js"></script>
 <script src="stats-plus.js"></script>
 <script src="seasons.js"></script>
 <script src="best-team.js"></script>
+<script src="match-context.js"></script>
 </body>
 </html>

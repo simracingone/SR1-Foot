@@ -168,9 +168,9 @@ function matchPlayerMetrics(match) {
   return result;
 }
 
-function matchProfileDetails(stats) {
+function matchProfileDetails(stats, hideInjury = false) {
   const metrics = Object.entries(matchMetricLabels)
-    .filter(([key]) => stats[key] > 0 && !['goals','assists','yellowCards','redCards','whiteCards'].includes(key));
+    .filter(([key]) => stats[key] > 0 && !['goals','assists','yellowCards','redCards','whiteCards',...(hideInjury?['injuries']:[])].includes(key));
   if (!metrics.length && !stats.secondsPlayed) return '';
   return `<details class="match-profile-details"><summary>Faits de match</summary><ul>${stats.secondsPlayed ? `<li><span class="fact-icon match" aria-hidden="true">⏱</span><span>Temps de jeu</span><strong>${Math.floor(stats.secondsPlayed / 60)} min</strong></li>` : ''}${metrics.map(([key, type]) =>
     `<li><span class="fact-icon ${type.group}" aria-hidden="true">${type.icon}</span><span>${type.name}</span><strong>${stats[key]}</strong></li>`

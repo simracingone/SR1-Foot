@@ -11,8 +11,8 @@ SR1 Foot est une application Windows locale. Une connexion Internet est nécessa
 
 ## Installation simple sous Windows
 
-1. Ouvrez les [releases GitHub](https://github.com/simracingone/SR1-Foot/releases) et choisissez la version souhaitée.
-2. Téléchargez l’archive du code source de cette version.
+1. Ouvrez les [releases GitHub](https://github.com/simracingone/SR1FOOT/releases) et choisissez la version souhaitée.
+2. Téléchargez l’archive Windows `SR1FOOT-Windows-v1.3.1.zip` pour la version 1.3.1.
 3. Décompressez entièrement le fichier ZIP dans un dossier, par exemple `Documents\SR1-Foot`.
 4. Ouvrez le dossier décompressé.
 5. Double-cliquez sur `installer.bat`.
@@ -30,6 +30,8 @@ Ne lancez pas l’application directement depuis l’archive ZIP : elle doit d�
 
 Après l’installation, conservez ensemble le code, `node_modules`, `runtime`, `data` et `img`. Les données restent sur le support utilisé.
 
+Sur une tablette Windows, ouvrez `fdm.bat` depuis ce même dossier pour la saisie des faits de match. Les deux fenêtres partagent les données de l’installation.
+
 ## Installation avec Node.js déjà présent
 
 Les utilisateurs habitués au terminal peuvent exécuter :
@@ -40,6 +42,12 @@ npm start
 ```
 
 Node.js 22 est recommandé.
+
+## Version mobile iPhone/tablette
+
+L’application mobile dédiée aux faits de match est distribuée séparément. Consultez le [projet mobile de la version 1.3.0](https://github.com/simracingone/SR1FOOT/tree/v1.3.0/PWA).
+
+Pour préparer les données du téléphone, démarrez SR1 Foot PC, ouvrez **Paramètres**, puis utilisez **Exporter pour le téléphone**. Transférez le fichier `.sr1mobile.json` vers l’application mobile. La saisie du match fonctionne ensuite hors connexion.
 
 ## Résoudre un problème d’installation
 
@@ -57,9 +65,9 @@ SR1 Foot ne vérifie pas les versions et ne se connecte pas à GitHub. La mise �
 
 1. Dans **Paramètres**, créez une sauvegarde complète.
 2. Fermez SR1 Foot.
-3. Récupérez la version souhaitée dans les [releases GitHub](https://github.com/simracingone/SR1-Foot/releases).
-4. Installez ou copiez cette version avec précaution, sans supprimer votre sauvegarde.
-5. Redémarrez le logiciel et contrôlez vos données.
+3. Récupérez la version souhaitée dans les [releases GitHub](https://github.com/simracingone/SR1FOOT/releases).
+4. Décompressez l’archive Windows dans un nouveau dossier, puis lancez `installer.bat` et `demarrer.bat` depuis ce dossier.
+5. Dans **Paramètres**, utilisez **Importer un transfert** pour restaurer la sauvegarde. Contrôlez vos données avant d’utiliser la nouvelle installation.
 
 L’utilisateur est responsable de ses fichiers et de leur restauration. Les données personnelles ne doivent jamais être ajoutées au dépôt GitHub.
 

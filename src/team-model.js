@@ -3,6 +3,12 @@
 function playerTeamIds(player) {
   return [...new Set([...(Array.isArray(player?.teamIds) ? player.teamIds : []), player?.teamId].filter(Boolean))];
 }
+function playerAvailability(player, teamId=activeTeam()?.id) {
+  return player?.availabilityByTeam?.[teamId] || {status:'available', note:'', since:''};
+}
+function playerAvailabilityLabel(player, teamId=activeTeam()?.id) {
+  return {available:'Disponible', injured:'Blessé', suspended:'Suspendu', unavailable:'Indisponible'}[playerAvailability(player,teamId).status] || 'Disponible';
+}
 function playerBelongsToTeam(player, teamId) {
   return Boolean(teamId && playerTeamIds(player).includes(teamId));
 }
@@ -24,6 +30,12 @@ function playerSeasonForTeam(player, teamId) {
 function manualStatsForTeam(player, teamId) {
   if (player?.manualStatsByTeam && Object.hasOwn(player.manualStatsByTeam, teamId)) return player.manualStatsByTeam[teamId] || {};
   return player?.teamId === teamId ? (player.manualStats || {}) : {};
+}
+function playerStatBaseline(player, teamId) {
+  const values = manualStatsForTeam(player, teamId);
+  return {
+    values, throughDate: player?.manualStatsThroughByTeam?.[teamId] || ''
+  };
 }
 function teamDescription(team) {
   return [team?.category, team?.level, team?.format].filter(Boolean).join(' · ') || 'Équipe du club';

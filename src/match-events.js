@@ -62,6 +62,8 @@ const matchEventTypes = Object.fromEntries([
   ['red', 'discipline', '🟥', 'Carton rouge direct', ['redCards']],
   ['white', 'discipline', '⬜', 'Carton blanc', ['whiteCards']],
   ['substitution', 'match', '⇄', 'Remplacement', ['substitutionsIn'], 'substitution'],
+  ['playerEnter', 'match', '↑', 'Entrée en jeu', []],
+  ['playerExit', 'match', '↓', 'Sortie du terrain', []],
   ['injury', 'match', '✚', 'Blessure', ['injuries']],
   ['corner', 'match', '⚑', 'Corner', [], 'optional'],
   ['freeKick', 'match', '◉', 'Coup franc', [], 'optional'],
@@ -93,13 +95,19 @@ function matchHasScore(match) {
   return [match.homeScore, match.awayScore].every(score => Number.isInteger(score) && score >= 0);
 }
 
+function statusWithFinalScore(match, now = new Date()) {
+  const status = match.status || 'planned';
+  if (status === 'played' || !matchHasScore(match)) return status;
+  const kickoff = match.date ? new Date(`${match.date}T${match.time || '00:00'}`) : null;
+  return !kickoff || kickoff <= now ? 'played' : status;
+}
+
 function matchCountsForPlayers(match) {
   return match.status === 'played' && match.competition === 'Championnat' && matchHasScore(match);
 }
 
-function matchTimeline(match) {
+function matchTimeline(match, legacyClub = ownClub()) {
   if (Array.isArray(match.timeline)) return match.timeline;
-  const legacyClub = ownClub();
   const cardTypes = { yellowCards: 'yellow', redCards: 'red', whiteCards: 'white' };
   return [
     ...(match.goalEvents || []).map((goal, index) => ({
@@ -146,7 +154,7 @@ function matchPlayerMetrics(match) {
   for (const item of match.performanceEvents || []) {
     if (!item.playerId) continue;
     const metrics = get(item.playerId);
-    for (const [key] of futMetricFields) {
+    for (const [key] of ratingMetricFields) {
       const value = Number(item[key]) || 0;
       metrics[key] = key === 'coachAdjustment' ? value : Math.max(metrics[key] || 0, value);
     }
@@ -160,11 +168,12 @@ function matchPlayerMetrics(match) {
   return result;
 }
 
-function matchProfileDetails(stats) {
+function matchProfileDetails(stats, hideInjury = false) {
   const metrics = Object.entries(matchMetricLabels)
-    .filter(([key]) => stats[key] > 0 && !['goals','assists','yellowCards','redCards','whiteCards'].includes(key));
-  if (!metrics.length) return '';
-  return `<details class="match-profile-details"><summary>Faits de match</summary><ul>${metrics.map(([key, type]) =>
+    .filter(([key]) => stats[key] > 0 && !['goals','assists','yellowCards','redCards','whiteCards',...(hideInjury?['injuries']:[])].includes(key));
+  if (!metrics.length && !stats.secondsPlayed) return '';
+  return `<details class="match-profile-details"><summary>Faits de match</summary><ul>${stats.secondsPlayed ? `<li><span class="fact-icon match" aria-hidden="true">⏱</span><span>Temps de jeu</span><strong>${Math.floor(stats.secondsPlayed / 60)} min</strong></li>` : ''}${metrics.map(([key, type]) =>
     `<li><span class="fact-icon ${type.group}" aria-hidden="true">${type.icon}</span><span>${type.name}</span><strong>${stats[key]}</strong></li>`
   ).join('')}</ul></details>`;
 }
+if (typeof module !== 'undefined') module.exports = { matchEventTypes, matchTimeline, matchHasScore, statusWithFinalScore };

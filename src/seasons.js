@@ -4,7 +4,7 @@ function seasonControls() {
   if(!team)return '';
   const seasons=state.seasons.filter(item=>item.teamId===team.id);
   const current=activeSeasonId();
-  return `<div class="season-controls"><div><span class="panel-label">SAISON DE L’ÉQUIPE</span><p>Change de saison pour retrouver son effectif, ses rencontres et ses statistiques.</p></div><div class="season-controls-actions"><label><span class="visually-hidden">Saison active</span><select name="active-season"><option value="" ${!current?'selected':''}>Saison initiale</option>${seasons.map(item=>`<option value="${esc(item.id)}" ${current===item.id?'selected':''}>${esc(item.name)}</option>`).join('')}</select></label><button class="btn-secondary" type="button" data-season-new>＋ NOUVELLE SAISON</button></div></div>`;
+  return `<div class="season-controls"><div class="season-controls-actions"><label><span>Saison active</span><select name="active-season"><option value="" ${!current?'selected':''}>Saison initiale</option>${seasons.map(item=>`<option value="${esc(item.id)}" ${current===item.id?'selected':''}>${esc(item.name)}</option>`).join('')}</select></label><button class="btn-secondary" type="button" data-season-new>＋ NOUVELLE SAISON</button></div></div>`;
 }
 function seasonDialog() {
   const team=activeTeam();if(!team){message('Choisis d’abord une équipe.');return;}
@@ -30,7 +30,12 @@ content.addEventListener('submit',async event=>{
   if(state.seasons.some(item=>item.teamId===team.id&&item.name.toLocaleLowerCase('fr')===name.toLocaleLowerCase('fr'))){message('Une saison porte déjà ce nom pour cette équipe.');return;}
   const button=form.querySelector('[type="submit"]');button.disabled=true;
   const season={id:crypto.randomUUID(),teamId:team.id,clubId:team.clubId,name,createdAt:new Date().toISOString()};
-  const newPlayers=form.elements.copyPlayers.checked?roster().map(player=>({...player,id:crypto.randomUUID(),seasonId:season.id,previousPlayerId:player.id,manualStats:{},createdAt:new Date().toISOString(),updatedAt:undefined})):[];
+  const newPlayers=form.elements.copyPlayers.checked ? roster().map(player=>({
+    ...player, id:crypto.randomUUID(), previousPlayerId:player.id,
+    teamId:team.id, teamIds:[team.id], seasonId:season.id, teamSeasons:{[team.id]:season.id},
+    manualStats:{}, manualStatsByTeam:{}, manualStatsThroughByTeam:{},
+    createdAt:new Date().toISOString(),updatedAt:undefined
+  })) : [];
   try{
     // Les anciennes données restent intactes. Tant que le réglage n'est pas écrit,
     // la nouvelle saison n'est pas chargée, même si une écriture intermédiaire échoue.

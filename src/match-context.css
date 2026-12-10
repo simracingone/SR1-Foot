@@ -55,7 +55,7 @@
   background:#fff;
   object-fit:contain;
   color:var(--context-accent);
-  font-size:8px;
+  font-size:11px;
   letter-spacing:0;
 }
 .topbar-match-field .topbar-context-crest:last-child {
@@ -84,7 +84,7 @@
 }
 @media(max-width:780px) {
   .topbar-context { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:6px; }
-  .topbar-context > label > span:first-child { font-size:8px; }
+  .topbar-context > label > span:first-child { font-size:11px; }
   .topbar-context > .topbar-match-field { grid-column:1/-1; }
   .topbar-context > .topbar-context-divider { display:none; }
   .topbar-context select { font-size:11px; }

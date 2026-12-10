@@ -219,21 +219,21 @@ async function studioCreateSvg(layout, selectedFormation) {
     const starters=slots.filter(slot=>state.players.some(p=>p.id===item.assignments[slot.id]));
     const captain=state.players.find(player=>player.id===item.captainId),coachName=tacticalCoachName(item);
     const home=club(match?.homeClubId),away=club(match?.awayClubId);
-    const field={x:55,y:175,w:850,h:920},scoreKnown=Number.isInteger(match?.homeScore)&&Number.isInteger(match?.awayScore),played=match?.status==='played';
+    const field={x:55,y:175,w:868,h:990},scoreKnown=Number.isInteger(match?.homeScore)&&Number.isInteger(match?.awayScore),played=match?.status==='played';
     height=Math.max(1240,780+Math.max(bench.length,1)*68);
     body+=`<circle cx="1515" cy="170" r="260" fill="#dfe8ff" opacity=".72"/><circle cx="70" cy="${height-80}" r="250" fill="#f7dce5" opacity=".6"/><path d="M0 365 Q350 185 770 330 T1600 260 V0 H0Z" fill="#e8eefb" opacity=".7"/><g filter="url(#softShadow)"><rect x="${field.x}" y="${field.y}" width="${field.w}" height="${field.h}" rx="30" fill="url(#pitchGradient)"/></g>`;
     for(let i=0;i<10;i++)if(i%2===0)body+=`<rect x="${field.x}" y="${field.y+i*field.h/10}" width="${field.w}" height="${field.h/10}" fill="#0a4f36" opacity=".17"/>`;
     body+=`<rect x="${field.x+12}" y="${field.y+12}" width="${field.w-24}" height="${field.h-24}" rx="22" fill="none" stroke="#ffffff55" stroke-width="3"/><g transform="translate(${field.x} ${field.y}) scale(${field.w/680} ${field.h/1000})" fill="none" stroke="#fff" stroke-width="3"><rect x="16" y="16" width="648" height="968" rx="8"/><path d="M16 500H664 M92 16V180H588V16 M92 984V820H588V984 M235 16V78H445V16 M235 984V922H445V984"/><circle cx="340" cy="500" r="104"/><path d="M250 180Q340 260 430 180 M250 820Q340 740 430 820"/><circle cx="340" cy="500" r="5" fill="#fff"/></g>`;
     for (const slot of slots) {
       const player=state.players.find(p=>p.id===item.assignments[slot.id]);if(!player)continue;
-      const x=field.x+field.w*slot.x/100-36,y=field.y+field.h*slot.y/100-61;
+      const x=field.x+field.w*slot.x/100,y=field.y+field.h*slot.y/100;
       const cardColor={Gardien:'#20a873','Défenseur':'#4388e6','Milieu':'#8964da','Attaquant':'#e45d70'}[playerCategory(player)]||'#8392a8';
-      body+=`<g filter="url(#cardShadow)"><rect x="${x-6}" y="${y-6}" width="84" height="132" rx="16" fill="#fff"/><rect x="${x-6}" y="${y-6}" width="84" height="8" rx="4" fill="${cardColor}"/>${picture(player.photo,x,y,72,98,(label(player)||'?').slice(0,2).toUpperCase(),'xMidYMin')}<rect x="${x}" y="${y+94}" width="72" height="28" rx="8" fill="#fff"/>${text(x+36,y+113,fit(label(player),12),12,ink,750,'middle')}<circle cx="${x+67}" cy="${y+5}" r="13" fill="${cardColor}"/>${text(x+67,y+9,slot.role,8,'#fff',800,'middle')}${item.captainId===player.id?`<circle cx="${x+5}" cy="${y+5}" r="14" fill="#f0b52f" stroke="#fff" stroke-width="3"/>${text(x+5,y+10,'C',12,'#563900',900,'middle')}`:''}</g>`;
+      body+=`<g transform="translate(${x} ${y}) scale(1.13) translate(${-x-36} ${-y-61})" filter="url(#cardShadow)"><rect x="${x-6}" y="${y-6}" width="84" height="132" rx="16" fill="#fff"/><rect x="${x-6}" y="${y-6}" width="84" height="8" rx="4" fill="${cardColor}"/>${picture(player.photo,x,y,72,98,(label(player)||'?').slice(0,2).toUpperCase(),'xMidYMin')}<rect x="${x}" y="${y+94}" width="72" height="28" rx="8" fill="#fff"/>${text(x+36,y+113,fit(label(player),10),13,ink,750,'middle')}<circle cx="${x+67}" cy="${y+5}" r="15" fill="${cardColor}"/>${text(x+67,y+9,slot.role,10,'#fff',800,'middle')}${item.captainId===player.id?`<circle cx="${x+5}" cy="${y+5}" r="14" fill="#f0b52f" stroke="#fff" stroke-width="3"/>${text(x+5,y+10,'C',12,'#563900',900,'middle')}`:''}</g>`;
     }
-    body+=`<g filter="url(#softShadow)"><rect x="930" y="175" width="615" height="${height-235}" rx="28" fill="#ffffffee"/></g><rect x="930" y="175" width="615" height="112" rx="28" fill="url(#headerGradient)"/><path d="M930 258 Q1160 315 1545 235 V175 H930Z" fill="#ffffff12"/>${text(958,213,'FEUILLE DE MATCH',13,'#cbd7e8',750)}${text(958,248,best?'ÉQUIPE TYPE':'COMPOSITION D’ÉQUIPE',23,'#fff',800)}`;
+    body+=`<g filter="url(#softShadow)"><rect x="938" y="175" width="607" height="${height-235}" rx="28" fill="#ffffffee"/></g><rect x="938" y="175" width="607" height="112" rx="28" fill="url(#headerGradient)"/><path d="M938 258 Q1160 315 1545 235 V175 H938Z" fill="#ffffff12"/>${text(979,213,best?'★  ÉQUIPE DE LA SAISON':'⚽  FEUILLE DE MATCH',16,'#cbd7e8',750)}${text(979,248,best?'ÉQUIPE TYPE':'COMPOSITION D’ÉQUIPE',27,'#fff',800)}`;
     if(match){
       body+=`${picture(home?.logo,958,306,60,60,'FC')}${text(1030,333,fit(home?.name||'Club',18),15,ink,750)}${text(1030,354,'DOMICILE',10,muted,700)}${picture(away?.logo,1480,306,60,60,'FC')}${text(1468,333,fit(away?.name||'Club',18),15,ink,750,'end')}${text(1468,354,'VISITEUR',10,muted,700,'end')}`;
-      body+=`<rect x="1180" y="302" width="120" height="70" rx="22" fill="${played?'#17263d':'#edf2ff'}"/>${text(1240,337,scoreKnown?`${match.homeScore} – ${match.awayScore}`:'— : —',26,played?'#fff':'#405dcc',850,'middle')}${text(1240,358,played?(scoreKnown?'TERMINÉ':'À COMPLÉTER'):'À VENIR',9,played?'#aebed3':'#7080b5',800,'middle')}`;
+      body+=`<rect x="1180" y="302" width="120" height="70" rx="22" fill="${played?'#17263d':'#edf2ff'}"/>${text(1240,337,scoreKnown?`${match.homeScore} – ${match.awayScore}`:'— : —',26,played?'#fff':'#405dcc',850,'middle')}${text(1240,358,match.forfeitSide ? matchForfeitLabel(match) : played?(scoreKnown?'TERMINÉ':'À COMPLÉTER'):'À VENIR',11,played?'#aebed3':'#7080b5',800,'middle')}`;
       body+=text(958,402,[date(match.date),match.time,match.competition].filter(Boolean).join(' · '),14,muted,600);
       if(match.venue)body+=text(958,427,'⌖  '+fit(match.venue,48),13,muted,500);
     }else body+=text(958,330,best?'Proposition calculée pour la saison active':'Choisir une composition enregistrée',15,muted);
@@ -249,7 +249,7 @@ async function studioCreateSvg(layout, selectedFormation) {
     if (!matches.length) body += text(80, 245, 'Aucune rencontre jouée.', 15, muted);
     matches.forEach((match, index) => {
       const row = 215 + index * rowHeight, home = club(match.homeClubId), away = club(match.awayClubId);
-      const score = matchHasScore(match) ? `${match.homeScore} – ${match.awayScore}` : '—';
+      const score = [matchForfeitLabel(match), matchHasScore(match) ? `${match.homeScore} – ${match.awayScore}` : ''].filter(Boolean).join(' · ') || '—';
       body += `<rect x="70" y="${row}" width="1460" height="${rowHeight}" fill="${index % 2 ? '#fff' : '#f6f8fc'}"/>${picture(home?.logo, 82, row + 10, 32, 32, 'FC')}${text(128, row + 32, fit(home?.name || 'Club', 35), 16, ink, 700)}${text(800, row + 33, score, 19, accent, 800, 'middle')}${text(1473, row + 32, fit(away?.name || 'Club', 35), 16, ink, 700, 'end')}${picture(away?.logo, 1485, row + 10, 32, 32, 'FC')}`;
     });
   }

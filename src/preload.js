@@ -5,8 +5,6 @@ contextBridge.exposeInMainWorld('stadium', {
   read: collection => ipcRenderer.invoke('data:read', collection),
   snapshot: () => ipcRenderer.invoke('data:snapshot'),
   write: (collection, records) => ipcRenderer.invoke('data:write', collection, records),
-  updateTask: change => ipcRenderer.invoke('settings:update-task', change),
-  copyText: text => ipcRenderer.invoke('clipboard:write-text', text),
   patchMatches: changes => ipcRenderer.invoke('match:patch', changes),
   matchEvent: (matchId, teamId, action) => ipcRenderer.invoke('match:event', { matchId, teamId, action }),
   liveMatch: (matchId, teamId, command) => ipcRenderer.invoke('match:live', { matchId, teamId, command }),

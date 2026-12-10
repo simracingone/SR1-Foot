@@ -39,7 +39,7 @@ SR1 Foot réunit l’effectif, les compositions, les résultats et les statistiq
 
 ## Gérez plusieurs équipes, gardez vos données chez vous
 
-Chargez le club, l’équipe et la rencontre en haut de la fenêtre. Chaque équipe retrouve ses joueurs, ses saisons et ses statistiques. Depuis **Paramètres**, vous pouvez créer une sauvegarde complète, transférer vos données vers une autre installation et retrouver les améliorations notées avec **Laisser une tâche**.
+Chargez le club, l’équipe et la rencontre en haut de la fenêtre. Chaque équipe retrouve ses joueurs, ses saisons et ses statistiques. Depuis **Paramètres**, vous pouvez créer une sauvegarde complète, transférer vos données vers une autre installation et personnaliser l’affichage.
 
 Les fiches, photos de joueurs et sauvegardes sont stockées sur votre ordinateur ou votre clé USB.
 

@@ -53,10 +53,9 @@ function backupPanel() {
   const free = backupState.info?.freeBytes;
   const lowSpace = free !== null && free !== undefined && free < 500 * 1024 * 1024;
   return `<div class="settings-backup-head">
-      <div><span>SÉCURITÉ DES DONNÉES</span><h2>Sauvegardes locales</h2><p>Une copie complète en un clic, sans connexion Internet.</p></div>
+      <div><span>SÉCURITÉ DES DONNÉES</span><h2 id="settings-data-title">Sauvegardes locales</h2><p>Une copie complète en un clic, sans connexion Internet.</p></div>
       <span class="backup-local-badge">100 % LOCAL</span>
     </div>
-    ${mobilePreparationPanel()}
     <section class="panel backup-manager-card">
       <header class="backup-card-head"><span class="backup-card-icon">🛡</span><div><small>SAUVEGARDE MANUELLE</small><h2>Protéger mes données</h2></div></header>
       <p class="backup-summary">SR1 Foot copie toutes les données JSON, les photos, les logos et les compositions. Le fichier est automatiquement nommé et rangé dans le dossier dédié.</p>
@@ -76,7 +75,8 @@ function backupPanel() {
       </div>
       ${backupHistoryTable()}
       <p class="backup-help"><b>À retenir :</b> aucune sauvegarde n’est créée automatiquement. SR1 Foot affiche seulement un rappel tous les sept jours. Les mises à jour du logiciel se font manuellement depuis GitHub et restent sous la responsabilité de l’utilisateur.</p>
-    </section>`;
+    </section>
+    ${mobilePreparationPanel()}`;
 }
 
 window.stadium.backupInfo().then(info => {

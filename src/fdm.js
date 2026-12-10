@@ -109,7 +109,7 @@ function fdmOption(id, value, selected) {
 
 function fdmFixtureLabel(match) {
   const date = match.date ? new Date(`${match.date}T12:00:00`).toLocaleDateString('fr-FR') : 'Sans date';
-  return `${date} · ${fdmClub(match.homeClubId)} – ${fdmClub(match.awayClubId)}${match.status === 'played' ? ' · Terminé' : ''}`;
+  return `${date} · ${fdmClub(match.homeClubId)} – ${fdmClub(match.awayClubId)}${match.forfeitSide ? ' · ' + matchForfeitLabel(match) : match.status === 'played' ? ' · Terminé' : ''}`;
 }
 
 function fdmPhoto(player) {
@@ -274,6 +274,10 @@ function fdmRender() {
     ${!fdmEmbedded || !match ? matchPicker : ''}${fdmEmbedded ? factsViewTabs() : ''}</header>`;
   if (!match || !team) {
     fdmContent.innerHTML = `${picker}<main class="fdm-empty">Crée une rencontre dans SR1 Foot pour l’ouvrir ici.</main>`;
+    return;
+  }
+  if (match.forfeitSide) {
+    fdmContent.innerHTML = `${picker}<main class="fdm-empty">${fdmEmbedded ? factsViewTabs() + matchPicker : ''}${matchForfeitLabel(match)}</main>`;
     return;
   }
   const ended = match.status === 'played', stopped = liveClockFor(match).phase === 'ended';

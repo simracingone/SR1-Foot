@@ -82,6 +82,7 @@ function stopLiveClock(match, now = Date.now()) {
 }
 
 function editMatchEvents(match, clubId, action) {
+  if (match.forfeitSide) throw Error('Cette rencontre a été déclarée forfait.');
   const entries = liveEventModel.matchTimeline(match, clubId).slice();
   const index = entries.findIndex(item => item.id === (action.event?.id || action.id));
   const current = entries[index] || null;
@@ -96,6 +97,7 @@ function editMatchEvents(match, clubId, action) {
 }
 
 function applyLiveCommand(match, command, context) {
+  if (match.forfeitSide) throw Error('Cette rencontre a été déclarée forfait.');
   if (match.status === 'played' && !['action', 'edit-event', 'delete-event', 'edit-event-time', 'clock-set', 'clock-reset', 'undo'].includes(command.type)) throw Error('Cette rencontre est déjà terminée.');
   const { clubId, rosterIds, formation, now, newId } = context;
   const clock = liveClockFor(match);
@@ -178,7 +180,9 @@ function applyLiveCommand(match, command, context) {
     if (!Number.isInteger(seconds) || seconds < 0 || seconds > max) throw Error(`Saisis un temps entre 0 et ${max} secondes.`);
     const firstHalf = clock.halfMinutes * 60;
     const second = seconds > firstHalf;
-    return { ...match, liveClock: { ...clock, phase: second ? 'second' : 'first', elapsedSeconds: second ? seconds - firstHalf : seconds, firstEndSeconds: second ? firstHalf : null, startedAt: null, resumeOffsetMs: 0 }, liveStarted: true, liveLineup: lineup };
+    const firstEndSeconds = second ? (clock.firstEndSeconds ?? firstHalf) : null;
+    const elapsedSeconds = second ? firstEndSeconds + seconds - firstHalf : seconds;
+    return { ...match, liveClock: { ...clock, phase: second ? 'second' : 'first', elapsedSeconds, firstEndSeconds, startedAt: null, resumeOffsetMs: 0 }, liveStarted: true, liveLineup: lineup };
   }
   if (command.type === 'half') {
     if (!match.liveStarted || clock.phase !== 'first') throw Error('La première mi-temps doit être en cours.');

@@ -106,7 +106,7 @@
 .facts-quick-players .facts-player-tile { padding: 3px 7px 3px 3px; }
 .facts-player-photo { display: grid; place-items: center; flex: 0 0 25px; width: 25px; height: 30px; border-radius: 5px; object-fit: cover; object-position: center top; }
 .facts-player-tile b, .facts-player-tile small { display: block; line-height: 1.12; }
-.facts-player-tile small { margin-top: 2px; color: #566988; font-size: 9px; }
+.facts-player-tile small { margin-top: 2px; color: #566988; font-size: 11px; }
 .facts-lineup-empty { margin: 0; color: #586986; }
 .facts-lineup-empty button { margin-left: 4px; }
 .facts-form-actions { display: flex; flex-wrap: wrap; gap: 8px; }

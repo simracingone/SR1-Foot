@@ -3,7 +3,7 @@
 .content:has(.facts-page) > .page-head { align-items:center; gap:16px; margin-bottom:14px; }
 .content:has(.facts-page) > .page-head h1 { font-size:26px; }
 .content:has(.facts-page) { padding-top:14px; }
-.content:has(.facts-page) > .page-head .overline { font-size:10px; line-height:14px; }
+.content:has(.facts-page) > .page-head .overline { font-size:11px; line-height:14px; }
 .content:has(.facts-page) > .page-head h1 { margin:3px 0; font-size:24px; line-height:30px; }
 .content:has(.facts-page) > .page-head .page-sub { font-size:12px; line-height:18px; }
 .content:has(.facts-page) .facts-header-actions button { min-height:40px; }
@@ -40,7 +40,7 @@
 .facts-page .facts-workspace { display:grid; grid-template-columns:minmax(0,1.12fr) minmax(0,1fr); align-items:start; gap:14px; }
 .facts-section-heading { display:flex; align-items:center; gap:10px; min-width:0; margin-bottom:14px; }
 .facts-heading-icon { display:grid; place-items:center; width:40px; height:40px; flex:0 0 40px; border-radius:11px; background:#edf3fa; color:var(--facts-accent); }
-.facts-section-kicker { display:block; margin-bottom:2px; color:var(--facts-muted); font-size:10px; font-weight:700; letter-spacing:.06em; }
+.facts-section-kicker { display:block; margin-bottom:2px; color:var(--facts-muted); font-size:11px; font-weight:700; letter-spacing:.06em; }
 .facts-page .facts-section-heading h2 { margin:0; color:var(--facts-ink); font-size:18px; line-height:1.25; }
 .facts-page .facts-editor h2::before { display:none; }
 .facts-page .facts-editor.is-editing { border-color:#7c9bc4!important; box-shadow:0 0 0 2px #dce8f8; }
@@ -62,7 +62,7 @@
 .facts-page .facts-minute-stepper button { background:#edf3fa; color:var(--facts-accent); }
 .facts-page .facts-club-buttons { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:6px; }
 .facts-page .facts-club-buttons button { display:flex; align-items:center; justify-content:center; gap:8px; min-width:0; min-height:46px; padding:6px 10px; border:1px solid var(--facts-line); background:var(--facts-soft); border-radius:9px; font-size:12px; line-height:1.3; }
-.facts-club-crest { display:grid; place-items:center; width:24px; height:28px; flex:0 0 24px; object-fit:contain; border-radius:4px; font-size:9px; }
+.facts-club-crest { display:grid; place-items:center; width:24px; height:28px; flex:0 0 24px; object-fit:contain; border-radius:4px; font-size:11px; }
 .facts-page .facts-club-buttons button[aria-pressed=true] { border-color:#7698c4; background:#eaf2fc; color:var(--facts-accent); box-shadow:inset 0 0 0 1px #7698c4; }
 .facts-page .facts-actors-grid { display:grid; gap:14px; min-width:0; }
 .facts-page .facts-picker-heading { display:flex; align-items:center; gap:10px; min-height:28px; }
@@ -79,7 +79,7 @@
 .facts-page .facts-player-copy small { display:flex; align-items:center; justify-content:center; gap:4px; margin:2px 0 0; color:var(--role-color,#596b82); font-size:11px; font-weight:700; line-height:16px; }
 .facts-player-copy small i { font-style:normal; }
 .facts-role-gk { --role-color:#16754f; }.facts-role-def { --role-color:#2269a8; }.facts-role-mid { --role-color:#8052ac; }.facts-role-att { --role-color:#98600f; }
-.facts-player-state { height:14px; color:#b73350; font-size:9px; line-height:14px; }
+.facts-player-state { height:14px; color:#b73350; font-size:11px; line-height:14px; }
 .facts-page .facts-player-tile.injured { border-color:#ebc7d0; background:#fff7f9; }
 .facts-page .facts-player-tile.injured b { color:#b73350; }
 .facts-player-injury { position:absolute; top:4px; right:4px; display:grid; place-items:center; width:30px; height:30px; border:2px solid #fff; border-radius:50%; background:#b73350; color:#fff; box-shadow:0 2px 5px #b733502b; }
@@ -106,7 +106,7 @@
 .facts-page .facts-event-card > .fact-icon { width:32px; height:32px; border-radius:9px; }
 .facts-event-title { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; }
 .facts-page .facts-event-copy strong { color:var(--facts-ink); font-size:13px; line-height:1.3; }
-.facts-page .facts-event-copy .facts-event-club { color:var(--facts-muted); font-size:10px; }
+.facts-page .facts-event-copy .facts-event-club { color:var(--facts-muted); font-size:11px; }
 .facts-event-people { display:flex; flex-wrap:wrap; gap:3px 12px; }
 .facts-page .facts-event-copy span { color:#48617e; font-size:12px; }
 .facts-page .facts-event-actions { display:flex; flex-wrap:nowrap; gap:5px; }
@@ -155,7 +155,7 @@
 .facts-live-mount .fdm-player-photo { position:static; display:grid; place-items:center; width:100%; height:auto; aspect-ratio:3/4; object-fit:contain; object-position:center top; border-radius:8px; background:#edf2f8; color:#395a82; font-size:22px; font-weight:700; }
 .facts-live-mount .fdm-player > span:not(.fdm-player-photo) { display:grid; align-content:center; justify-items:center; padding:4px 0 0; min-width:0; }
 .facts-live-mount .fdm-player strong { display:block; overflow:hidden; width:100%; color:var(--text); font-size:12px; line-height:18px; white-space:nowrap; text-overflow:ellipsis; text-shadow:none; }
-.facts-live-mount .fdm-player small { position:static; display:flex; justify-content:center; gap:3px; color:var(--position-color); font-size:10px; font-weight:700; line-height:16px; }
+.facts-live-mount .fdm-player small { position:static; display:flex; justify-content:center; gap:3px; color:var(--position-color); font-size:11px; font-weight:700; line-height:16px; }
 .facts-live-mount .fdm-player small i { font-style:normal; }
 .facts-live-mount .fdm-role-keeper { --position-color:#16754f; }.facts-live-mount .fdm-role-defense { --position-color:#2269a8; }.facts-live-mount .fdm-role-midfield { --position-color:#8052ac; }.facts-live-mount .fdm-role-attack { --position-color:#98600f; }
 .facts-live-mount .fdm-player[aria-pressed=true] { border-color:#395a82; background:#edf4fd; box-shadow:inset 0 0 0 1px #395a82; }
@@ -214,7 +214,7 @@
 .facts-live-mount .fdm-edit-field small { font-size:11px; font-weight:400; }
 .facts-live-mount .fdm-time-inputs { display:grid; grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr); align-items:center; gap:5px; }
 .facts-live-mount .fdm-time-inputs b { text-align:center; color:var(--muted); }
-.facts-live-mount .fdm-dialog-kicker { display:block; margin-bottom:4px; color:var(--muted); font-size:10px; letter-spacing:.05em; }
+.facts-live-mount .fdm-dialog-kicker { display:block; margin-bottom:4px; color:var(--muted); font-size:11px; letter-spacing:.05em; }
 .facts-live-mount .fdm-edit-summary { display:flex; align-items:center; gap:12px; margin-bottom:16px; padding:12px; border:1px solid var(--line); border-radius:10px; background:#f2f6fc; }
 .facts-live-mount .fdm-edit-summary-icon { display:grid; place-items:center; width:34px; height:34px; border-radius:9px; background:#e1ebf8; color:#395a82; font-size:21px; }
 .facts-live-mount .fdm-edit-summary strong,.facts-live-mount .fdm-edit-summary small { display:block; }
@@ -286,7 +286,7 @@
 .facts-live-mount .fdm-match-header { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; gap:14px; }
 .facts-live-mount :is(.fdm-meeting-panel,.fdm-timing-panel) { display:grid; align-content:start; gap:8px; min-width:0; padding:12px 16px; border:1px solid var(--line); border-radius:14px; background:#fff; box-shadow:0 5px 18px #1c355209; }
 .facts-live-mount .fdm-meeting-meta { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px 12px; min-height:14px; color:var(--muted); font-size:11px; line-height:14px; }
-.facts-live-mount .fdm-meeting-meta > span:first-child,.facts-live-mount .fdm-timing-title { color:#718198; font-size:10px; font-weight:750; line-height:14px; letter-spacing:.07em; }
+.facts-live-mount .fdm-meeting-meta > span:first-child,.facts-live-mount .fdm-timing-title { color:#718198; font-size:11px; font-weight:750; line-height:14px; letter-spacing:.07em; }
 .facts-live-mount .fdm-match-teams { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:16px; min-height:54px; }
 .facts-live-mount .fdm-match-teams .fdm-club { display:flex; align-items:center; justify-content:center; gap:12px; min-width:0; }
 .facts-live-mount .fdm-match-teams .fdm-club > div { min-width:0; }

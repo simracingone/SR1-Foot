@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, dialog, clipboard } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs/promises');
 const { mkdirSync } = require('node:fs');
@@ -133,42 +133,10 @@ ipcMain.handle('data:write', (event, collection, records) => inDataQueue(async (
   if (!Object.hasOwn(dataFiles, collection) || collection === 'matches' || !Array.isArray(records)) {
     throw new Error('Données invalides.');
   }
-  if (collection === 'settings' && records[0]) {
-    const [current] = await readCollection('settings');
-    const { updateTasks, ...settings } = records[0];
-    records[0] = Array.isArray(current?.updateTasks) ? { ...settings, updateTasks: current.updateTasks } : settings;
-  }
   await writeCollection(collection, records);
   publishData(collection, records, event.sender);
   return true;
 }));
-
-ipcMain.handle('settings:update-task', (event, { action, id, module, note } = {}) => inDataQueue(async () => {
-  const [settings = {}] = await readCollection('settings');
-  const tasks = Array.isArray(settings.updateTasks) ? settings.updateTasks.filter(task => task?.id) : [];
-  const existing = tasks.find(task => task.id === id);
-  if (id && !existing) throw new Error('Cette tâche n’existe plus.');
-
-  let updateTasks;
-  if (action === 'save') {
-    if (typeof module !== 'string' || !/^[a-z]{1,30}$/.test(module) ||
-        typeof note !== 'string' || !note.trim() || note.length > 4000) {
-      throw new Error('Choisis un module et saisis une note de 4 000 caractères maximum.');
-    }
-    const task = { id: existing?.id || crypto.randomUUID(), module, note: note.trim(), done: existing?.done === true };
-    updateTasks = existing ? tasks.map(item => item.id === id ? task : item) : [task, ...tasks];
-  } else if (action === 'toggle' && existing) {
-    updateTasks = tasks.map(task => task.id === id ? { ...task, done: !task.done } : task);
-  } else {
-    throw new Error('Action de tâche invalide.');
-  }
-  const records = [{ ...settings, updateTasks }];
-  await writeCollection('settings', records);
-  publishData('settings', records, event.sender);
-  return updateTasks;
-}));
-
-ipcMain.handle('clipboard:write-text', (_event, text) => clipboard.writeText(text));
 
 function updateMatches(sender, update) {
   return inDataQueue(async () => {
@@ -393,12 +361,6 @@ ipcMain.handle('backup:apply', (event, { token, mode } = {}) => inDataQueue(asyn
       const currentSettings = await readCollection(key);
       const current = currentSettings[0] || {}, incoming = bundle.data[key][0] || {};
       nextData[key] = [{ ...current, ...incoming }];
-      if (Array.isArray(current.updateTasks) || Array.isArray(incoming.updateTasks)) {
-        nextData[key][0].updateTasks = mergeRecords(
-          Array.isArray(current.updateTasks) ? current.updateTasks : [],
-          Array.isArray(incoming.updateTasks) ? incoming.updateTasks : []
-        );
-      }
     } else nextData[key] = mergeRecords(await readCollection(key), bundle.data[key]);
   }
   for (const asset of bundle.assets) {

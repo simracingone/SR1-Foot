@@ -217,6 +217,7 @@ function factsPage() {
   if (!match) return `${heading}<section class="panel facts-empty">Crée une rencontre pour ouvrir sa chronologie.</section>`;
   if (match.id !== factsMatchId) factsSelectMatch(match.id);
   const modes = factsViewTabs();
+  if (match.forfeitSide && factsView !== 'live') return `${heading}${modes}<section class="panel facts-empty"><p>${matchForfeitLabel(match)}</p><button class="btn-secondary" data-edit="match:${esc(match.id)}">Modifier la rencontre</button></section>`;
   if (factsView === 'live') return `${heading}<div class="facts-page"><div class="facts-live-mount" aria-label="Faits de match en direct"></div></div>`;
   const events = matchTimeline(match);
   const editingEvent = events.find(event => event.id === factsEditingId) || factsQuickDraft;

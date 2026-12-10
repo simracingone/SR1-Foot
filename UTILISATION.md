@@ -122,13 +122,6 @@ SR1 Foot ne recherche, ne télécharge et n’installe aucune mise à jour. Pour
 
 L’utilisateur reste responsable de ses données et du choix de la version installée.
 
-## 12. Noter une amélioration à faire
-
-1. Restez dans le module concerné et cliquez sur **Laisser une tâche** dans la barre supérieure.
-2. Saisissez votre note dans le panneau. Le module est renseigné automatiquement. Le bouton **Réduire le formulaire** masque le panneau en gardant le brouillon ouvert dans l’application.
-3. Cliquez sur **Enregistrer**.
-4. Dans **Paramètres → Tâches pour les prochaines mises à jour**, vous pouvez modifier, clôturer ou rouvrir une tâche. Utilisez **Copier les tâches à faire** pour coller la liste dans une discussion Codex.
-
 ## Où sont enregistrées les données ?
 
 - Données JSON : dossier `data` ;

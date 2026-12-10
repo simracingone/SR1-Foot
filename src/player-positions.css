@@ -14,13 +14,13 @@
 .football-position-badge{display:inline-grid;place-items:center;min-width:31px;height:24px;padding:0 6px;border-radius:7px;background:#edf1f6;color:#5e6f87;font-size:11px;font-weight:800;line-height:1}
 .football-position-badge.other{background:#edf1f6;color:#718096}
 .players-portrait-image>.football-position-badge{position:absolute;left:8px;bottom:8px;z-index:2;box-shadow:0 3px 10px #17263d24}
-.dashboard-player-card{position:relative}.dashboard-player-card>.football-position-badge{position:absolute;left:5px;top:5px;min-width:26px;height:20px;padding:0 4px;font-size:9px}
+.dashboard-player-card{position:relative}.dashboard-player-card>.football-position-badge{position:absolute;left:5px;top:5px;min-width:26px;height:20px;padding:0 4px;font-size:11px}
 .player-position-line{display:flex;align-items:center;gap:7px;min-width:0}.player-position-line>span:last-child{overflow:hidden;color:#718096;text-overflow:ellipsis;white-space:nowrap}
 .stats-clean-player .football-position-badge{margin-left:auto;flex:0 0 auto}
 .team-form-intro{display:flex;align-items:center;gap:11px;padding:11px;border:1px solid #dfe7f3;border-radius:10px;background:linear-gradient(110deg,#edf4ff,#fff5f7)}
 .team-form-intro>span{display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;border-radius:10px;background:#e3ecff;font-size:20px}.team-form-intro>div{display:grid;gap:2px}.team-form-intro b{color:#28456e;font-size:14px}.team-form-intro small{color:#718096;font-size:12px}
 .tactical-slot.natural{box-shadow:0 0 0 3px #23b77b,0 8px 18px #132a2138}.tactical-slot.secondary{box-shadow:0 0 0 3px #4e82e5,0 8px 18px #172c4a38}.tactical-slot.compatible{box-shadow:0 0 0 3px #f0ad32,0 8px 18px #49341538}.tactical-slot.out{box-shadow:0 0 0 3px #df536b,0 8px 18px #4e172138}
 .fit-dot{display:inline-block;width:8px;height:8px;margin:0 3px 0 7px;border-radius:50%;background:#aeb8c7}.fit-dot.natural{background:#23b77b}.fit-dot.secondary{background:#4e82e5}.fit-dot.compatible{background:#f0ad32}.fit-dot.out{background:#df536b}
-.tactical-pitch-player small{display:grid;place-items:center;position:absolute;right:-5px;top:-5px;min-width:25px;height:20px;padding:0 4px;border-radius:6px;background:#17263d;color:#fff;font-size:9px;font-weight:800}
-@media(max-width:600px){.football-position-options{grid-template-columns:repeat(2,minmax(0,1fr))}.football-position-choice{grid-template-columns:16px 31px minmax(0,1fr);padding:4px 5px}.football-position-choice span{font-size:10px}}
+.tactical-pitch-player small{display:grid;place-items:center;position:absolute;right:-5px;top:-5px;min-width:25px;height:20px;padding:0 4px;border-radius:6px;background:#17263d;color:#fff;font-size:11px;font-weight:800}
+@media(max-width:600px){.football-position-options{grid-template-columns:repeat(2,minmax(0,1fr))}.football-position-choice{grid-template-columns:16px 31px minmax(0,1fr);padding:4px 5px}.football-position-choice span{font-size:11px}}
 

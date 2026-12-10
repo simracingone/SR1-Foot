@@ -102,8 +102,14 @@ function statusWithFinalScore(match, now = new Date()) {
   return !kickoff || kickoff <= now ? 'played' : status;
 }
 
+function matchForfeitLabel(match) {
+  if (match.forfeitSide === 'home') return 'Forfait domicile';
+  if (match.forfeitSide === 'away') return 'Forfait visiteur';
+  return '';
+}
+
 function matchCountsForPlayers(match) {
-  return match.status === 'played' && match.competition === 'Championnat' && matchHasScore(match);
+  return !matchForfeitLabel(match) && match.status === 'played' && match.competition === 'Championnat' && matchHasScore(match);
 }
 
 function matchTimeline(match, legacyClub = ownClub()) {

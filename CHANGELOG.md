@@ -1,5 +1,12 @@
 # Historique des versions
 
+## Modifications en cours
+
+- Retrait des tâches de mise à jour et réorganisation des paramètres Windows.
+- Calendrier et statistiques : résultats lisibles, écussons alignés et prise en charge des forfaits à domicile ou à l’extérieur.
+- Clubs et équipes : vues grille et liste, cartes alignées et écussons agrandis.
+- Équipe type, Studio graphique, cartes joueurs et classement : profils et données plus lisibles.
+
 ## 1.3.1 — 10 décembre 2026
 
 - Les sélecteurs Club, Équipe et Rencontre affichent les écussons et utilisent des fonds colorés. La rencontre affiche les deux clubs dans l’ordre domicile, visiteur.

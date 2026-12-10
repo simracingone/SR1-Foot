@@ -14,7 +14,6 @@
   <link rel="stylesheet" href="standings.css">
   <link rel="stylesheet" href="standing-zones.css">
   <link rel="stylesheet" href="backup-manager.css">
-  <link rel="stylesheet" href="update-tasks.css">
   <link rel="stylesheet" href="rating-cards.css">
   <link rel="stylesheet" href="match-events.css">
   <link rel="stylesheet" href="profile-dashboard.css">
@@ -76,30 +75,11 @@
       </div>
       <div class="topbar-right">
         <span class="connection"><i></i> ENREGISTREMENT LOCAL</span>
-        <button id="update-task-shortcut" class="btn-secondary update-task-shortcut" type="button" aria-controls="update-task-composer" aria-expanded="false">Laisser une tâche</button>
         <button id="notification-button" class="notification-button" type="button" title="Ouvrir le centre d’activité" aria-label="Ouvrir le centre d’activité et les notifications" aria-expanded="false"><span class="notification-button-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span><span class="notification-button-copy"><small>CENTRE</small><strong>ACTIVITÉ</strong></span><span id="notification-badge" class="notification-badge" hidden>0</span></button>
         <span class="top-avatar">M</span>
       </div>
     </header>
     <div id="content" class="content"></div>
-    <aside id="update-task-composer" class="panel panel-pad update-task-composer" aria-labelledby="update-task-composer-title" hidden>
-      <header class="update-task-composer-heading">
-        <h2 id="update-task-composer-title">Laisser une tâche</h2>
-        <button id="update-task-hide" type="button" class="btn-secondary" title="Réduire le formulaire" aria-label="Réduire le formulaire">−</button>
-      </header>
-      <p class="update-task-composer-module">Module <strong id="update-task-current-module"></strong></p>
-      <form id="update-task-quick-form">
-        <div class="field">
-          <label for="update-task-quick-note">Note</label>
-          <textarea id="update-task-quick-note" name="note" rows="4" maxlength="4000" required></textarea>
-        </div>
-        <p id="update-task-quick-error" class="update-task-quick-error" role="alert" hidden></p>
-        <div class="update-task-actions">
-          <button type="button" class="btn-secondary" id="update-task-discard">Annuler</button>
-          <button type="submit" class="btn-primary">Enregistrer</button>
-        </div>
-      </form>
-    </aside>
   </main>
 </div>
 <div id="toast-region" class="toast-region" aria-live="polite"></div>
@@ -108,7 +88,6 @@
 <script src="club-team-page.js"></script>
 <script src="export-names.js"></script>
 <script src="renderer.js"></script>
-<script src="update-tasks.js"></script>
 <script src="standings.js"></script>
 <script src="notifications.js"></script>
 <script src="backup-ui.js"></script>

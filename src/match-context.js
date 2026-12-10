@@ -48,7 +48,7 @@ function appRenderMatchSelector() {
   const matches=appMatchList(),current=appCurrentMatch();
   appRenderContextLogos('topbar-match-logos', current ? [club(current.homeClubId), club(current.awayClubId)] : []);
   select.innerHTML=matches.map(match=>{
-    const result=match.status==='played'&&Number.isInteger(match.homeScore)&&Number.isInteger(match.awayScore)?` · ${match.homeScore}–${match.awayScore}`:match.liveStarted&&match.status!=='played'?' · En direct':match.status==='played'?' · Terminé':' · À venir';
+    const result=match.forfeitSide ? ` · ${matchForfeitLabel(match)}` : match.status==='played'&&Number.isInteger(match.homeScore)&&Number.isInteger(match.awayScore)?` · ${match.homeScore}–${match.awayScore}`:match.liveStarted&&match.status!=='played'?' · En direct':match.status==='played'?' · Terminé':' · À venir';
     const title=`${date(match.date)} · ${club(match.homeClubId)?.name||'Club'} – ${club(match.awayClubId)?.name||'Club'}${result}`;
     return `<option value="${esc(match.id)}" ${match.id===current?.id?'selected':''}>${esc(title)}</option>`;
   }).join('')||'<option value="">Aucune rencontre pour cette équipe</option>';

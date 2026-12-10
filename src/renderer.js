@@ -173,7 +173,7 @@ function settingsPage(){
         </details>
       </section>
       ${maintenance}
-      <section class="panel settings-page-card legal-card"><span>⚖</span><div><small>INFORMATIONS LÉGALES</small><h2>SR1 Foot</h2><p>Code et créations du projet sous CC0 1.0.</p><p class="legal-note">Application locale de gestion sportive.</p></div></section>
+      <section class="panel settings-page-card legal-card"><span>⚖</span><div><small>INFORMATIONS LÉGALES</small><h2>SR1 Foot</h2><p>Auteur : Philippe Mourier</p><p>Code et créations originales sous CC BY-NC 4.0.</p><p class="legal-note">Application locale de gestion sportive.</p></div></section>
     </div>`;
 }
 function settingsForm(){return formWrap('settings-form',`${imageField('headerLogo','Logo d’en-tête',state.settings.headerLogo)}${imageField('clubLogo','Logo du club',state.settings.clubLogo)}<div class="field full"><label><input type="checkbox" name="showNextMatch" ${state.settings.showNextMatch!==false?'checked':''}> Afficher le prochain match</label></div>${select('featuredMatchId','Match à mettre en avant',fixtures().map(m=>[m.id,`${club(m.homeClubId)?.name||'Club'} – ${club(m.awayClubId)?.name||'Club'}`]),state.settings.featuredMatchId)}`);}

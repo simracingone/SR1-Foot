@@ -48,6 +48,6 @@ Les fiches, photos de joueurs et sauvegardes sont stockées sur votre ordinateur
 
 SR1 Foot utilise Electron, HTML, CSS et JavaScript. Pour le lancer depuis le code source avec Node.js 22, utilisez `npm install` puis `npm start`.
 
-Le code et les créations originales du projet sont publiés sous CC0 1.0. Les composants tiers conservent leurs licences. [Architecture du projet](ARCHITECTURE.md) · [CC0 1.0](LICENSE)
+SR1 Foot est créé par **Philippe Mourier**. Le code et les créations originales du projet sont disponibles sous [CC BY-NC 4.0](LICENSE). Les composants tiers conservent leurs licences. [Architecture du projet](ARCHITECTURE.md)
 
 </details>

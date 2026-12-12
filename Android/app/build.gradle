@@ -3,12 +3,13 @@ plugins { id 'com.android.application' }
 android {
     namespace 'fr.sr1foot.android'
     compileSdk 35
+    sourceSets.main.assets.srcDir '../../image/icone tablette/actions'
     defaultConfig {
         applicationId 'fr.sr1foot.android'
         minSdk 26
         targetSdk 35
-        versionCode 4
-        versionName '0.4.0'
+        versionCode 5
+        versionName '0.4.1'
         testInstrumentationRunner 'fr.sr1foot.android.NativeTestRunner'
     }
     compileOptions {

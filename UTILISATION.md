@@ -6,6 +6,8 @@ Ce guide est destiné aux entraîneurs et responsables de club, y compris sans c
 
 Double-cliquez sur `demarrer.bat`. La page **Tableau de bord** s’ouvre et présente l’équipe actuellement chargée.
 
+Le **Mode d’emploi** est aussi disponible dans **Paramètres**, avec un rappel des nouveautés de la version.
+
 ## 2. Créer un club et une équipe
 
 Un **club** peut posséder plusieurs **équipes**.
@@ -16,11 +18,13 @@ Un **club** peut posséder plusieurs **équipes**.
 4. Utilisez les filtres par catégorie, niveau ou format pour retrouver rapidement une équipe.
 5. Chargez l’équipe depuis sa vignette ou depuis les sélecteurs **Club** et **Équipe** dans la barre supérieure. Les joueurs, matchs, saisons et statistiques affichés suivront cette équipe.
 
+Le champ **Club** affiche l’écusson du club chargé. Le champ **Équipe** affiche celui du club auquel l’équipe appartient. Si aucun logo n’a été renseigné, le champ affiche les initiales du club.
+
 ## 3. Ajouter les joueurs
 
 1. Ouvrez **Effectif joueurs**.
 2. Cliquez sur **Nouveau joueur**.
-3. Saisissez les informations utiles et choisissez le poste principal au format FIFA.
+3. Saisissez les informations utiles et choisissez le poste principal.
 4. Ajoutez une photo verticale si vous en disposez.
 5. Pour reprendre une saison déjà commencée, indiquez les **Statistiques de départ**. Si elles comprennent des rencontres datées déjà saisies dans SR1 Foot, indiquez aussi le **Dernier jour déjà inclus**.
 
@@ -35,6 +39,8 @@ Le pseudo est utilisé en priorité. S’il est vide, le prénom devient le nom 
 5. Ouvrez **Faits de match** pour ajouter les actions ou retrouver celles saisies depuis le banc.
 
 Les tableaux de statistiques sont recalculés à partir des participants et événements enregistrés.
+
+Utilisez le champ **Rencontre** dans la barre supérieure pour choisir le match actif. Les écussons sont affichés dans l’ordre domicile, visiteur. Cette sélection est partagée avec **Faits de match**, **Formation** et **Studio graphique**.
 
 ### Saisir les faits depuis le banc
 
@@ -70,9 +76,9 @@ Les autres modules de SR1 Foot restent disponibles uniquement dans l’applicati
 
 Le module **Stats** rassemble les résultats, les statistiques individuelles, la forme récente et les classements du coach. Le bilan de départ s’ajoute à celui des rencontres de championnat jouées et renseignées. Par exemple, 9 buts saisis au départ et 3 nouveaux buts donnent un total de 12. Les statistiques suivent l’équipe et la saison chargées.
 
-### Cartes FUT
+### Cartes joueurs
 
-Le module **Cartes FUT** calcule automatiquement la note GEN et les attributs VIT, TIR, PAS, DRI, DEF et PHY à partir du poste et des statistiques. Les actions renseignées dans **Faits de match** alimentent les profils et les cartes lorsqu’une rencontre de championnat est marquée jouée avec son score final. Le coach peut définir une GEN manuelle depuis la fiche joueur ou appliquer un ajustement permanent. L’ajustement pour une seule rencontre se renseigne dans son bilan individuel. Les fonds Bronze, Argent et Or sont attribués automatiquement. Le coach choisit les fonds Bleue, Champion et Rouge dans la fiche joueur. Le bouton **Exporter en PNG** crée une image datée de la carte.
+Le module **Cartes joueurs** calcule automatiquement la note générale et les attributs VIT, TIR, PAS, DRI, DEF et PHY à partir du poste et des statistiques. Les actions renseignées dans **Faits de match** alimentent les profils et les cartes lorsqu’une rencontre de championnat est marquée jouée avec son score final. Le coach peut définir une note manuelle depuis la fiche joueur ou appliquer un ajustement permanent. L’ajustement pour une seule rencontre se renseigne dans son bilan individuel. Les fonds Bronze, Argent et Or sont attribués automatiquement. Le coach choisit les fonds Bleue, Champion et Rouge dans la fiche joueur. Le bouton **Exporter en PNG** crée une image datée de la carte.
 
 ## 7. Gérer le classement de l’équipe
 
@@ -110,9 +116,9 @@ SR1 Foot ne recherche, ne télécharge et n’installe aucune mise à jour. Pour
 
 1. Créez une sauvegarde depuis **Paramètres**.
 2. Fermez l’application.
-3. Ouvrez les [releases GitHub](https://github.com/simracingone/SR1-Foot/releases).
-4. Téléchargez et installez manuellement la version voulue.
-5. Redémarrez SR1 Foot et vérifiez que vos données sont présentes.
+3. Ouvrez les [releases GitHub](https://github.com/simracingone/SR1FOOT/releases).
+4. Téléchargez l’archive Windows de la version voulue, puis décompressez-la dans un nouveau dossier.
+5. Lancez `installer.bat` puis `demarrer.bat` depuis ce dossier. Ouvrez **Paramètres → Importer un transfert** pour restaurer votre sauvegarde et vérifiez vos données.
 
 L’utilisateur reste responsable de ses données et du choix de la version installée.
 

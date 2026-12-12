@@ -7,7 +7,7 @@
 .dashboard-page .panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
 .dashboard-page .panel-heading h2{margin:0;color:var(--dashboard-ink);font-size:16px;line-height:1.3}
 .dashboard-page .panel-label{color:var(--dashboard-muted)}
-.dashboard-page .panel-link{flex-shrink:0;font-size:10px;white-space:nowrap}
+.dashboard-page .panel-link{flex-shrink:0;font-size:11px;white-space:nowrap}
 
 /* Les joueurs partagent une grille, même lorsqu'un poste ne compte qu'un profil. */
 .dashboard-player-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));align-items:start;gap:8px}
@@ -15,7 +15,7 @@
 .dashboard-roster-portrait{position:relative;min-width:0;height:116px;overflow:hidden;border-radius:7px;background:#edf2f8}
 .dashboard-roster-photo{display:grid;place-items:center;width:100%;height:100%;object-fit:cover;object-position:center top;color:#526b88;font-size:25px;font-weight:700}
 .dashboard-compact-player>b{display:block;min-width:0;overflow:hidden;color:var(--dashboard-ink);font-size:12px;line-height:18px;text-overflow:ellipsis;white-space:nowrap}
-.dashboard-compact-player>small{overflow:hidden;color:var(--dashboard-muted);font-size:10px;line-height:16px;text-overflow:ellipsis;white-space:nowrap}
+.dashboard-compact-player>small{overflow:hidden;color:var(--dashboard-muted);font-size:11px;line-height:16px;text-overflow:ellipsis;white-space:nowrap}
 .dashboard-compact-player i{font-style:normal}
 .dashboard-compact-player.injured{border-color:#f0c9d1;background:#fff7f9}
 .dashboard-compact-player.injured>b,.dashboard-compact-player.injured>small{color:#b73350}
@@ -26,10 +26,10 @@
 .dashboard-page .active-team-context{margin:0;color:var(--dashboard-muted);font-size:12px}
 .dashboard-page .season-controls{margin-top:10px;padding-top:10px;border-color:var(--dashboard-line)}
 .dashboard-page .season-controls-actions{display:flex;align-items:end;gap:8px}
-.dashboard-page .season-controls-actions label{display:grid;grid-template-rows:12px 36px;gap:4px;flex:0 1 230px;min-width:150px;margin:0;color:#586d88;font-size:10px;font-weight:700;line-height:12px}
+.dashboard-page .season-controls-actions label{display:grid;grid-template-rows:12px 36px;gap:4px;flex:0 1 230px;min-width:150px;margin:0;color:#586d88;font-size:11px;font-weight:700;line-height:12px}
 .dashboard-page .season-controls-actions select{box-sizing:border-box;width:100%;height:36px;min-height:36px;margin:0;padding:0 10px;border:1px solid #dce4ef;border-radius:8px;background:#fff;color:#263a54;font-size:11px;font-weight:600;line-height:normal}
 .dashboard-page .season-controls-actions select:focus-visible{outline:none;border-color:#7188e5;box-shadow:0 0 0 3px #7188e526}
-.dashboard-page .season-controls-actions button{height:36px;min-height:36px;margin:0;padding:0 10px;border-radius:8px;font-size:10px;white-space:nowrap}
+.dashboard-page .season-controls-actions button{height:36px;min-height:36px;margin:0;padding:0 10px;border-radius:8px;font-size:11px;white-space:nowrap}
 
 /* Une seule ligne pour l'affiche, ses clubs, son horaire et son résultat. */
 .dashboard-page .dashboard-next-match{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:20px;margin-top:14px;padding:12px 14px}
@@ -45,7 +45,7 @@
 .dashboard-page .dashboard-featured-crest{flex:0 0 28px;width:28px;height:28px;object-fit:contain}
 .dashboard-page .dashboard-featured-result{display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:8px;background:#edf3fa}
 .dashboard-page .dashboard-featured-result b{font-size:18px;color:#395a82;white-space:nowrap}
-.dashboard-page .dashboard-featured-result small{font-size:10px;white-space:nowrap}
+.dashboard-page .dashboard-featured-result small{font-size:11px;white-space:nowrap}
 .dashboard-page .dashboard-featured-venue{overflow:hidden;color:var(--dashboard-muted);font-size:11px;text-overflow:ellipsis;white-space:nowrap}
 
 /* Compteurs lisibles en deux lignes compactes, puis une ligne si la largeur le permet. */
@@ -53,15 +53,15 @@
 .dashboard-page .dashboard-summary-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .dashboard-page .dashboard-summary-grid>div{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;min-height:40px;padding:7px 9px;border:1px solid var(--dashboard-line);border-radius:8px;background:var(--dashboard-soft);color:#586d88;font-size:11px}
 .dashboard-page .dashboard-summary-grid b{color:var(--dashboard-ink);font-size:20px;font-variant-numeric:tabular-nums}
-.dashboard-page .dashboard-summary-note{margin:7px 0 0;font-size:10px;color:var(--dashboard-muted)}
+.dashboard-page .dashboard-summary-note{margin:7px 0 0;font-size:11px;color:var(--dashboard-muted)}
 @container season-summary (min-width:760px){.dashboard-page .dashboard-summary-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
 
 /* Calendrier flexible : les colonnes suivent le panneau plutôt qu'une largeur fixe. */
 .dashboard-page .dashboard-calendar{container-type:inline-size;container-name:dashboard-calendar;overflow-x:visible}
-.dashboard-page .dashboard-fixture{min-width:0;grid-template-columns:96px 90px minmax(0,1fr) 22px minmax(0,1fr) 85px 100px;gap:6px;padding:8px}
+.dashboard-page .dashboard-fixture{min-width:0;grid-template-columns:116px 106px minmax(0,1fr) 22px minmax(0,1fr) clamp(120px,16cqi,200px) 100px;gap:6px;padding:8px}
 .dashboard-page .dashboard-fixture .fixture-date{grid-template-columns:24px minmax(0,1fr);gap:5px}
 .dashboard-page .fixture-date-icon{width:24px;height:24px;font-size:12px}
-.dashboard-page .dashboard-fixture .fixture-date b{font-size:10px}
+.dashboard-page .dashboard-fixture .fixture-date b{font-size:11px}
 .dashboard-page .dashboard-fixture .fixture-club{grid-template-columns:minmax(0,1fr) 23px;gap:5px}
 .dashboard-page .dashboard-fixture .fixture-away{grid-template-columns:23px minmax(0,1fr)}
 .dashboard-page .dashboard-fixture .fixture-club .opponent-mark{width:23px;height:23px}
@@ -69,14 +69,14 @@
 .dashboard-page .dashboard-fixture .fixture-versus{width:22px}
 .dashboard-page .fixture-type-icon{display:none}
 @container dashboard-calendar (max-width:650px){
-  .dashboard-page .dashboard-fixture{grid-template-columns:96px minmax(0,1fr) 22px minmax(0,1fr) 100px;row-gap:5px}
+  .dashboard-page .dashboard-fixture{grid-template-columns:116px minmax(0,1fr) 22px minmax(0,1fr) 100px;row-gap:5px}
   .dashboard-page .fixture-date{grid-column:1;grid-row:1/3}
   .dashboard-page .fixture-home{grid-column:2;grid-row:1}
   .dashboard-page .fixture-versus{grid-column:3;grid-row:1}
   .dashboard-page .fixture-away{grid-column:4;grid-row:1}
   .dashboard-page .fixture-status{grid-column:5;grid-row:1/3}
-  .dashboard-page .fixture-competition{grid-column:2/4;grid-row:2;font-size:10px}
-  .dashboard-page .fixture-venue{grid-column:4;grid-row:2;border:0;padding:0;font-size:10px}
+  .dashboard-page .fixture-competition{grid-column:2/4;grid-row:2;font-size:11px}
+  .dashboard-page .fixture-venue{grid-column:4;grid-row:2;border:0;padding:0;font-size:11px}
 }
 @media(max-width:1250px){
   .dashboard-page .dashboard-masonry{grid-template-columns:minmax(0,1fr)}
@@ -93,4 +93,38 @@
 @container dashboard-calendar (max-width:420px){
   .dashboard-page .dashboard-fixture{grid-template-columns:76px minmax(0,1fr) 22px minmax(0,1fr)}
   .dashboard-page .fixture-status{grid-column:2/-1;grid-row:3}
+}
+
+.dashboard-page .dashboard-fixture .fixture-date b {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+}
+.dashboard-page .dashboard-fixture .fixture-date small { line-height: 1.2; }
+.dashboard-page .dashboard-fixture .fixture-competition b { overflow-wrap: anywhere; }
+.dashboard-page .dashboard-fixture .fixture-venue {
+  color: #536782;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+.dashboard-page .dashboard-fixture .fixture-status {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  box-sizing: border-box;
+  max-width: 100%;
+  white-space: normal;
+  line-height: 1.2;
+  border-radius: 10px;
+}
+.dashboard-page .dashboard-fixture .fixture-score {
+  justify-self: center;
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+@container dashboard-calendar (max-width: 420px) {
+  .dashboard-page .dashboard-fixture .fixture-date { grid-template-columns: minmax(0, 1fr); }
+  .dashboard-page .dashboard-fixture .fixture-date-icon { display: none; }
 }

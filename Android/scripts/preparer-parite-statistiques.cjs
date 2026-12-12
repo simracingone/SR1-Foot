@@ -1,14 +1,14 @@
 /* Private host fixtures: evaluate the real PC stats() and compare with native Java. */
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.resolve(__dirname,'../..'),read=name=>fs.readFileSync(path.join(root,'src',name),'utf8');
-const renderer=read('renderer.js'),teamModel=read('team-model.js'),fut=read('fut-cards.js');
+const renderer=read('renderer.js'),teamModel=read('team-model.js');
 const state={};for(const key of ['players','clubs','teams','matches','formations','seasons','standings','settings'])state[key]=fs.existsSync(path.join(root,'data',key+'.json'))?JSON.parse(fs.readFileSync(path.join(root,'data',key+'.json'),'utf8')):[];
 state.settings=state.settings[0]||{};
 const context=vm.createContext({state});
 const source=read('player-positions.js')+teamModel.slice(0,teamModel.indexOf('function teamDescription('))+
   renderer.match(/const manualLabels = [^\n]+/)[0]+renderer.slice(renderer.indexOf('const label ='),renderer.indexOf('const club ='))+
   ['activeTeam','ownClub','activeSeasonId','roster','fixtures'].map(name=>renderer.match(new RegExp('const '+name+' = [^\\n]+'))[0]).join('\n')+
-  fut.slice(0,fut.indexOf('const futLevels'))+read('match-events.js')+read('match-live.js')+
+  read('match-events.js')+read('match-live.js')+
   renderer.slice(renderer.indexOf('function stats() {'),renderer.indexOf('function header('));
 vm.runInContext(source,context);
 const quote=s=>JSON.stringify(s).replace(/\\u2028|\\u2029/g,' ');

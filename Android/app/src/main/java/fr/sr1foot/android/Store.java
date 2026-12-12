@@ -2,6 +2,7 @@ package fr.sr1foot.android;
 
 import android.content.Context;
 import android.util.AtomicFile;
+import android.util.JsonWriter;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -29,7 +30,20 @@ public final class Store {
         return o;
     }
     public static void put(JSONObject o,String key,Object value) { try{o.put(key,value);}catch(JSONException e){throw new IllegalArgumentException(e);} }
-    public static JSONObject cloneObject(JSONObject o) { try{return new JSONObject(o.toString());}catch(JSONException e){throw new IllegalArgumentException(e);} }
+    public static JSONObject cloneObject(JSONObject o) {
+        JSONObject copy=new JSONObject();
+        for(Iterator<String> keys=o.keys();keys.hasNext();){String key=keys.next();put(copy,key,copyValue(o.opt(key)));}
+        return copy;
+    }
+    private static Object copyValue(Object value){
+        if(value instanceof JSONObject)return cloneObject((JSONObject)value);
+        if(value instanceof JSONArray){
+            JSONArray source=(JSONArray)value,copy=new JSONArray();
+            for(int i=0;i<source.length();i++)copy.put(copyValue(source.opt(i)));
+            return copy;
+        }
+        return value;
+    }
     public static JSONObject empty() {
         JSONObject o=new JSONObject();
         for(String key:COLLECTIONS) put(o,key,new JSONArray());
@@ -60,21 +74,49 @@ public final class Store {
         JSONObject next=cloneObject(data);upsert(next,key,record);commit(next);
     }
     private static void upsert(JSONObject data,String key,JSONObject record){JSONArray result=new JSONArray();boolean found=false;for(JSONObject old:list(data.optJSONArray(key))){if(old.optString("id").equals(record.optString("id"))){result.put(cloneObject(record));found=true;}else result.put(old);}if(!found)result.put(cloneObject(record));put(data,key,result);}
-    public void saveComposition(JSONObject record)throws Exception{JSONObject next=cloneObject(data);upsert(next,"formations",record);for(JSONObject m:list(next.optJSONArray("matches")))if(record.optString("matchId").equals(m.optString("id"))){put(m,"participantIds",record.optJSONArray("participantIds"));break;}commit(next);}
-    private void commit(JSONObject next) throws Exception {JSONObject previous=data;data=next;try{persist();statsCache.clear();}catch(Exception e){data=previous;throw e;}}
-    private void persist() throws IOException {
+    public void saveComposition(JSONObject record)throws Exception{
+        JSONObject next=cloneObject(data);upsert(next,"formations",record);
+        for(JSONObject match:list(next.optJSONArray("matches"))){
+            if(!record.optString("matchId").equals(match.optString("id")))continue;
+            if(!match.optBoolean("liveStarted")&&!"played".equals(match.optString("status")))put(match,"participantIds",record.optJSONArray("participantIds"));
+            break;
+        }
+        commit(next);
+    }
+    private void commit(JSONObject next) throws IOException {writeJson(file,next);data=next;statsCache.clear();}
+    private void persist() throws IOException {writeJson(file,data);}
+    private static void writeJson(AtomicFile file,JSONObject data) throws IOException {
         FileOutputStream out=null;
-        try {out=file.startWrite();out.write(data.toString().getBytes(StandardCharsets.UTF_8));file.finishWrite(out);}
-        catch(IOException e){if(out!=null)file.failWrite(out);throw e;}
+        try {
+            out=file.startWrite();
+            JsonWriter writer=new JsonWriter(new BufferedWriter(new OutputStreamWriter(out,StandardCharsets.UTF_8)));
+            writeValue(writer,data);writer.flush();
+            file.finishWrite(out);out=null;
+        }finally{if(out!=null)file.failWrite(out);}
+    }
+    private static void writeValue(JsonWriter writer,Object value) throws IOException {
+        if(value==null||value==JSONObject.NULL)writer.nullValue();
+        else if(value instanceof JSONObject){
+            JSONObject o=(JSONObject)value;writer.beginObject();
+            for(Iterator<String> keys=o.keys();keys.hasNext();){String key=keys.next();writer.name(key);writeValue(writer,o.opt(key));}
+            writer.endObject();
+        }else if(value instanceof JSONArray){
+            JSONArray a=(JSONArray)value;writer.beginArray();
+            for(int i=0;i<a.length();i++)writeValue(writer,a.opt(i));
+            writer.endArray();
+        }else if(value instanceof Number)writer.value((Number)value);
+        else if(value instanceof Boolean)writer.value((Boolean)value);
+        else writer.value(value.toString());
     }
     public String export() throws JSONException {
-        JSONObject bundle=object("format","sr1-foot-android-backup");put(bundle,"version",1);put(bundle,"data",cloneObject(data));return bundle.toString(2);
+        return backupBundle().toString(2);
     }
+    private JSONObject backupBundle(){JSONObject bundle=object("format","sr1-foot-android-backup");put(bundle,"version",1);put(bundle,"data",data);return bundle;}
     public void importBackup(String text) throws Exception {
-        commit(parseBackup(text));
+        commit(parseBackup(new JSONObject(text)));
     }
-    private JSONObject parseBackup(String text) throws Exception {
-        JSONObject bundle=new JSONObject(text);String format=bundle.optString("format");
+    private JSONObject parseBackup(JSONObject bundle) throws Exception {
+        String format=bundle.optString("format");
         if(!Arrays.asList("sr1-foot-android-backup","stadium-club-transfer","sr1-foot-mobile-preparation").contains(format)||bundle.optInt("version")!=1)throw new IOException("Sauvegarde SR1 Foot non reconnue");
         JSONObject next=cloneObject(bundle.getJSONObject("data"));
         for(String key:COLLECTIONS)if(!next.has(key))put(next,key,new JSONArray());
@@ -87,15 +129,18 @@ public final class Store {
     }
     /** PC values replace matching IDs; Android-only records are retained, with a backup first. */
     public String mergePcBackup(String text) throws Exception {
-        JSONObject incoming=parseBackup(text),next=cloneObject(data);
+        return mergePcBackup(new JSONObject(text));
+    }
+    String mergePcBackup(JSONObject bundle) throws Exception {
+        JSONObject incoming=parseBackup(bundle),next=cloneObject(data);
         for(String key:COLLECTIONS)for(JSONObject record:list(incoming.optJSONArray(key)))upsert(next,key,record);
         put(next,"settings",incoming.optJSONArray("settings"));
         JSONObject assets=next.optJSONObject("_assets");if(assets==null)assets=new JSONObject();
         JSONObject imported=incoming.optJSONObject("_assets");if(imported!=null)for(Iterator<String> it=imported.keys();it.hasNext();){String key=it.next();put(assets,key,imported.optString(key));}put(next,"_assets",assets);
         validate(next);
         String backupName="before-pc-import-"+System.currentTimeMillis()+".json";
-        AtomicFile backup=new AtomicFile(new File(file.getBaseFile().getParentFile(),backupName));FileOutputStream out=null;
-        try{out=backup.startWrite();out.write(export().getBytes(StandardCharsets.UTF_8));backup.finishWrite(out);}catch(IOException e){if(out!=null)backup.failWrite(out);throw e;}
+        AtomicFile backup=new AtomicFile(new File(file.getBaseFile().getParentFile(),backupName));
+        writeJson(backup,backupBundle());
         commit(next);return backupName;
     }
     public String teamId(){String id=settings().optString("activeTeamId");return find("teams",id)!=null?id:all("teams").isEmpty()?"":all("teams").get(0).optString("id");}
@@ -121,7 +166,21 @@ public final class Store {
     public static String id(){return UUID.randomUUID().toString();}
     public static byte[] readStream(InputStream in,int max)throws IOException{ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buffer=new byte[8192];int count;while((count=in.read(buffer))!=-1){if(out.size()+count>max)throw new IOException("Fichier trop volumineux");out.write(buffer,0,count);}return out.toByteArray();}
     public static String name(JSONObject p){if(p==null)return "À définir";String nick=p.optString("nickname").trim();if(!nick.isEmpty())return nick;String full=(p.optString("firstName")+" "+p.optString("lastName")).trim();return full.isEmpty()?p.optString("name","Joueur"):full;}
-    public boolean injured(JSONObject p){if(p==null)return false;JSONObject by=p.optJSONObject("availabilityByTeam");JSONObject a=by==null?null:by.optJSONObject(teamId());return a!=null&&"injured".equals(a.optString("status"))||stats(p).getOrDefault("injuries",0)>0;}
+    private String availabilityStatus(JSONObject player){
+        JSONObject byTeam=player.optJSONObject("availabilityByTeam");
+        JSONObject availability=byTeam==null?null:byTeam.optJSONObject(teamId());
+        return availability==null?"":availability.optString("status");
+    }
+    public boolean injured(JSONObject player){
+        if(player==null)return false;
+        String status=availabilityStatus(player);
+        return status.isEmpty()?stats(player).getOrDefault("injuries",0)>0:"injured".equals(status);
+    }
+    public boolean selectableForFormation(JSONObject player){
+        if(player==null)return false;
+        String status=availabilityStatus(player);
+        return !"suspended".equals(status)&&!"unavailable".equals(status)&&!injured(player);
+    }
     public String clubName(String id){JSONObject c=find("clubs",id);return c==null?"Club à définir":c.optString("name");}
     public String imageData(String path){if(path.startsWith("data:"))return path.substring(path.indexOf(',')+1);JSONObject assets=data.optJSONObject("_assets");return assets==null?"":assets.optString(path);}
     public String ownClub(){JSONObject team=find("teams",teamId());return team==null?"":team.optString("clubId");}

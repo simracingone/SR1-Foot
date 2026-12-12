@@ -26,6 +26,21 @@ public final class TacticalLayout {
     };
 
     private TacticalLayout() {}
+    static boolean movePlayer(List<String> starters,List<String> bench,String player,int destination) {
+        int source=starters.indexOf(player);
+        if(destination==-1){
+            if(source<0&&bench.contains(player))return false;
+            if(source>=0)starters.set(source,"");
+            bench.add(player);
+            return true;
+        }
+        if(source==destination)return false;
+        String displaced=starters.set(destination,player);
+        bench.remove(player);
+        if(source>=0)starters.set(source,displaced);
+        else if(!displaced.isEmpty())bench.add(displaced);
+        return true;
+    }
     public static int index(String system) {
         for(int i=0;i<SYSTEMS.length;i++)if(SYSTEMS[i].equals(system))return i;
         return 0;
@@ -35,6 +50,28 @@ public final class TacticalLayout {
         int[] rows=new int[parts.length+1];
         for(int i=0;i<parts.length;i++)rows[i]=Integer.parseInt(parts[parts.length-1-i]);
         rows[rows.length-1]=1;return rows;
+    }
+
+    /** Coordinates used by the compact tactical previews (front to back). */
+    public static float[][] previewCoordinates(String system) {
+        int[] lines=rows(system);
+        float[][] result=new float[11][2];
+        int index=0;
+        int outfieldLines=Math.max(1,lines.length-1);
+        for(int line=0;line<lines.length;line++) {
+            int count=lines[line];
+            float y=line==lines.length-1?88f:20f+(54f*line/Math.max(1,outfieldLines-1));
+            for(int col=0;col<count && index<result.length;col++) {
+                float x;
+                if(count==1)x=50f;
+                else if(count==2)x=36f+(28f*col);
+                else if(count==3)x=28f+(22f*col);
+                else if(count==4)x=16f+(68f*col/3f);
+                else x=10f+(80f*col/4f);
+                result[index++]=new float[]{x,y};
+            }
+        }
+        return result;
     }
     public static List<String> keys(String system) {
         List<String> result=new ArrayList<>();int row=0;
@@ -47,5 +84,9 @@ public final class TacticalLayout {
         // Unknown legacy slots are retained rather than silently deleting their players.
         for(String key:previous)if(!result.contains(key))result.add(key);
         return result;
+    }
+
+    public static String editedKey(List<String> originalKeys,int index,boolean systemChanged) {
+        return systemChanged&&index<11?"slot-"+index:originalKeys.get(index);
     }
 }

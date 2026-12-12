@@ -1,18 +1,80 @@
 /* Club, équipe et rencontre : même ligne de libellés, mêmes contrôles. */
-.topbar-context { flex:0 1 800px; gap:7px; }
-.topbar-context > label { flex:0 1 185px; min-width:0; margin:0; }
-.topbar-context > label:first-child { flex-basis:190px; min-width:0; }
-.topbar-context > .topbar-match-field { flex:1 1 330px; min-width:180px; }
+.topbar-context { flex:0 1 860px; gap:7px; }
+.topbar-context > label {
+  --context-accent:#315a9f;
+  --context-border:#c3d6f1;
+  --context-background:linear-gradient(100deg,#e1edff,#f0f6ff);
+  flex:0 1 172px;
+  min-width:0;
+  margin:0;
+}
+.topbar-context > label:first-child { flex-basis:180px; min-width:0; }
+.topbar-context > .topbar-team-field {
+  --context-accent:#24654d;
+  --context-border:#b7ddca;
+  --context-background:linear-gradient(100deg,#dff4e9,#eef9f4);
+}
+.topbar-context > .topbar-match-field {
+  --context-accent:#4357a5;
+  --context-border:#ccd7f5;
+  --context-background:linear-gradient(100deg,#e1eaff,#edeaff 65%,#f8e6ed);
+  flex:1 1 385px;
+  min-width:180px;
+}
 .topbar-context > .topbar-context-divider { flex:0 0 1px; }
-.topbar-context > label > span { display:block; height:12px; padding-left:8px; line-height:12px; }
+.topbar-context > label > span:first-child { display:block; height:12px; padding-left:8px; line-height:12px; color:var(--context-accent); }
 .topbar-context select { display:block; width:100%; min-width:0; height:28px; margin:0; padding:3px 25px 3px 8px; font-size:11px; line-height:20px; white-space:nowrap; text-overflow:ellipsis; }
 .topbar-context select:disabled { background:#f0f3f8; color:#718198; }
+.topbar-context .topbar-context-control {
+  display:flex;
+  align-items:center;
+  min-width:0;
+  height:28px;
+  padding:0;
+  border-radius:7px;
+}
+.topbar-context-control:has(.topbar-context-logos:not([hidden])) {
+  padding-left:3px;
+  background:var(--context-background);
+  box-shadow:inset 0 0 0 1px var(--context-border);
+}
+.topbar-context .topbar-context-logos:not([hidden]) {
+  display:flex;
+  flex:none;
+  gap:3px;
+  padding:0;
+}
+.topbar-context .topbar-context-crest {
+  display:grid;
+  place-items:center;
+  width:24px;
+  height:24px;
+  padding:1px;
+  border:1px solid var(--context-border);
+  border-radius:6px;
+  background:#fff;
+  object-fit:contain;
+  color:var(--context-accent);
+  font-size:11px;
+  letter-spacing:0;
+}
+.topbar-match-field .topbar-context-crest:last-child {
+  border-color:#ecc3d4;
+  color:#893656;
+}
+.topbar-context-control:has(.topbar-context-logos:not([hidden])) select:not(:disabled) {
+  flex:1 1 0;
+  border-radius:6px;
+  background:transparent;
+  color:#233952;
+}
+.topbar-context-control option { background:#fff; color:#2c405b; }
 .topbar:has(.topbar-match-field) { gap:16px; }
 .topbar:has(.topbar-match-field) .crumb { min-width:0; }
 @media(max-width:1500px) {
   .topbar:has(.topbar-match-field) .connection { display:none; }
   .topbar:has(.topbar-match-field) .crumb > span,.topbar:has(.topbar-match-field) .crumb > b { display:none; }
-  .topbar-context { flex-basis:690px; }
+  .topbar-context { flex-basis:760px; }
 }
 @media(max-width:1180px) {
   .topbar:has(.topbar-match-field) { flex-wrap:wrap; height:auto; min-height:59px; padding-top:8px; padding-bottom:8px; gap:8px 14px; }
@@ -22,7 +84,7 @@
 }
 @media(max-width:780px) {
   .topbar-context { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:6px; }
-  .topbar-context > label > span { display:block; font-size:8px; }
+  .topbar-context > label > span:first-child { font-size:11px; }
   .topbar-context > .topbar-match-field { grid-column:1/-1; }
   .topbar-context > .topbar-context-divider { display:none; }
   .topbar-context select { font-size:11px; }

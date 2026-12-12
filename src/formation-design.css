@@ -11,7 +11,7 @@
 .tactical-match-summary>div,.tactical-match-summary>span,.tactical-match-summary>small{position:relative;z-index:1}
 .tactical-match-versus{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff;color:#46668c!important;box-shadow:0 4px 12px #243a5a10}
 .tactical-match-summary>.tactical-match-score{display:grid;place-items:center;min-width:76px;padding:7px 10px;border-radius:12px;background:#17263d;color:#fff;text-align:center;box-shadow:0 6px 15px #17263d2b}
-.tactical-match-score b{font-size:19px;line-height:1}.tactical-match-score small{margin-top:4px;color:#bfccdc!important;font-size:8px!important;font-weight:800;letter-spacing:.08em}
+.tactical-match-score b{font-size:19px;line-height:1}.tactical-match-score small{margin-top:4px;color:#bfccdc!important;font-size:11px!important;font-weight:800;letter-spacing:.08em}
 .tactical-match-summary>.tactical-match-score.missing{background:#fff1f3;color:#b43e55;box-shadow:none}.tactical-match-score.missing small{color:#bd6374!important}
 .tactical-field-panel{position:relative;overflow:hidden;border:1px solid var(--formation-line)!important;border-radius:18px!important;background:var(--formation-soft)!important;box-shadow:0 6px 20px #1c35520a}
 .tactical-field-panel::before{display:none}
@@ -53,17 +53,17 @@
 .studio-template{border-radius:12px!important}.studio-template.selected{background:linear-gradient(135deg,#edf2ff,#fff2f6)!important;box-shadow:0 6px 16px #324b7912}
 @media(max-width:700px){.tactical-match-score{min-width:62px;padding:6px}.tactical-match-score b{font-size:16px}.tactical-pitch{border-width:4px!important}.studio-preview-shell{padding:8px!important}}.tactical-captain-badge{position:absolute!important;left:5px!important;top:5px!important;z-index:5!important;display:grid!important;place-items:center!important;width:25px!important;height:25px!important;border:3px solid #fff!important;border-radius:50%!important;background:#f0b52f!important;color:#563900!important;font-size:12px!important;font-weight:900!important;line-height:1!important;box-shadow:0 3px 9px #2c210055!important}.tactical-pitch-player{position:relative}.tactical-slot.captain{border-color:#f0b52f!important;box-shadow:0 0 0 3px #f0b52f66,0 8px 20px #0c362a55!important}.tactical-player.captain{box-shadow:0 0 0 2px #f0b52f,0 8px 20px #8c691f24!important}
 
-@media(max-width:760px){.tactical-captain-badge{width:20px!important;height:20px!important;border-width:2px!important;font-size:10px!important}}
+@media(max-width:760px){.tactical-captain-badge{width:20px!important;height:20px!important;border-width:2px!important;font-size:11px!important}}
 
 /* Encadrement : une ligne de libellés, une ligne de contrôles de 36 px. */
 .tactical-controls{container-type:inline-size;container-name:formation-controls;--staff-control-height:36px}
-.tactical-controls .tactical-match-picker>label,.tactical-formation-choice label{display:block;height:12px;margin:0 0 4px;color:#586d88;font-size:10px;font-weight:700;line-height:12px}
+.tactical-controls .tactical-match-picker>label,.tactical-formation-choice label{display:block;height:12px;margin:0 0 4px;color:#586d88;font-size:11px;font-weight:700;line-height:12px}
 .tactical-formation-choice{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:start;gap:14px}
 .tactical-formation-choice>div{min-width:0}
 .tactical-formation-choice .tactical-formation-count{margin:6px 0 0;color:#78879b;font-size:11px}
 .tactical-formation-preview{display:flex;align-items:center;gap:9px;margin:0;padding:0 8px;border-left:1px solid #e0e7f1}
 .tactical-formation-preview .tactical-mini-pitch{width:42px;height:60px;flex-basis:42px;border-radius:4px}
-.tactical-formation-preview figcaption{color:#78879b;font-size:10px}
+.tactical-formation-preview figcaption{color:#78879b;font-size:11px}
 .tactical-formation-preview figcaption b{display:block;color:#46668c;font-size:13px}
 .tactical-staff-bar{
   --staff-control-height:36px;
@@ -80,11 +80,11 @@
 }
 .tactical-staff-heading{display:flex;align-items:center;align-self:stretch;gap:10px;margin:-10px 0 -10px -12px;padding:10px 12px;border-radius:13px 0 0 13px;background:#1c304a;color:#fff;min-width:0}
 .tactical-staff-heading>span{display:grid;place-items:center;flex:0 0 36px;height:36px;border-radius:10px;background:#f0b52f;color:#563900;font-size:18px}
-.tactical-staff-heading>div>span{display:block;color:#b9c7d9;font-size:9px;font-weight:700;letter-spacing:.3px;white-space:nowrap}
+.tactical-staff-heading>div>span{display:block;color:#b9c7d9;font-size:11px;font-weight:700;letter-spacing:.3px;white-space:nowrap}
 .tactical-staff-bar .tactical-staff-heading h2{margin:3px 0 0;font-size:15px;line-height:20px;white-space:nowrap;color:#fff}
 .tactical-staff-bar .tactical-coach-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:8px;min-width:0}
 .tactical-staff-bar .tactical-coach-fields:has(>label:only-child){grid-template-columns:var(--staff-field-width)}
-.tactical-staff-bar label,.tactical-staff-statuses>div{display:grid;grid-template-rows:12px var(--staff-control-height);gap:4px;min-width:0;margin:0;color:#586d88;font-size:10px;font-weight:700}
+.tactical-staff-bar label,.tactical-staff-statuses>div{display:grid;grid-template-rows:12px var(--staff-control-height);gap:4px;min-width:0;margin:0;color:#586d88;font-size:11px;font-weight:700}
 .tactical-staff-bar label>span,.tactical-staff-statuses>div>span{line-height:12px;white-space:nowrap}
 .tactical-controls .tactical-match-picker>select,.tactical-formation-choice select,.tactical-staff-bar input,.tactical-staff-bar select,.tactical-staff-statuses b,.tactical-staff-bar .tactical-staff-save{
   box-sizing:border-box;width:100%;min-width:0;height:var(--staff-control-height);min-height:var(--staff-control-height);max-height:var(--staff-control-height);margin:0;padding:0 10px;border:1px solid #dce4ef;border-radius:8px;font-size:11px;line-height:normal;font-weight:600;
@@ -102,7 +102,7 @@
   .tactical-staff-bar{grid-template-columns:210px calc(2 * var(--staff-field-width) + 8px) var(--staff-field-width) minmax(max-content,1fr)}
   .tactical-staff-statuses{display:none}
   .tactical-staff-bar .tactical-staff-heading h2{font-size:14px}
-  .tactical-staff-heading>div>span{font-size:8px}
+  .tactical-staff-heading>div>span{font-size:11px}
 }
 @container formation-controls (max-width:1100px){
   .tactical-staff-bar{grid-template-columns:210px calc(2 * var(--staff-field-width) + 8px) var(--staff-field-width)}

@@ -5,16 +5,14 @@ runtime/
 # Données locales et données personnelles
 data/
 img/*
-!img/fut/
-img/fut/*
-!img/fut/FUT-argent.png
-!img/fut/FUT-bleu.png
-!img/fut/FUT-bronze.png
-!img/fut/FUT-champion.png
-!img/fut/FUT-or.png
-!img/fut/FUT-red.png
 sauvegarde/
 tmp/
+.android-user/
+.runtime/
+app-debug.apk
+pc-import.json
+/[0-9][0-9]*
+/release/
 
 # Journaux et exports locaux
 installation.log

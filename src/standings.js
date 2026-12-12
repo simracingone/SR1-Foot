@@ -4,7 +4,7 @@ function syncStandingFromMatches(record){
   if(!record||!activeTeam())return false;
   if(record.source==='official')return false;
   const teamId=activeTeam().id, own=ownClub();
-  const matches=state.matches.filter(match=>match.teamId===teamId&&(match.seasonId||'')===activeSeasonId()&&match.competition==='Championnat'&&match.status==='played'&&Number.isInteger(match.homeScore)&&Number.isInteger(match.awayScore));
+  const matches=state.matches.filter(match=>match.teamId===teamId&&matchBelongsToActiveSeason(match)&&match.competition==='Championnat'&&match.status==='played'&&Number.isInteger(match.homeScore)&&Number.isInteger(match.awayScore));
   if(!matches.length)return false;
   const existing=new Map((record.rows||[]).map(row=>[row.clubId,row]));
   const derived=new Map();

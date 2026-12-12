@@ -7,13 +7,13 @@ const read = name => fs.readFileSync(path.join(root, 'src', name), 'utf8');
 const events = read('match-events.js');
 const positions = read('player-positions.js');
 const renderer = read('renderer.js');
-const fut = read('fut-cards.js');
+const rating = read('rating-cards.js');
 const context = vm.createContext({});
 vm.runInContext(events.slice(0, events.indexOf('function matchHasScore(')) +
   positions.slice(0, positions.indexOf('const primaryPosition')) +
-  fut.slice(0, fut.indexOf('const futLevels')) +
+  rating.slice(0, rating.indexOf('const ratingLevels')) +
   renderer.match(/const manualLabels = [^\n]+/)[0], context);
-const model = vm.runInContext('({events:matchEventTypes,metrics:matchMetricLabels,positions:fifaPositions,manual:manualLabels,performance:futMetricFields})', context);
+const model = vm.runInContext('({events:matchEventTypes,metrics:matchMetricLabels,positions:footballPositions,manual:manualLabels,performance:ratingMetricFields})', context);
 const quote = value => JSON.stringify(String(value)).replace(/\\u2028|\\u2029/g, ' ');
 const lines = [
   'package fr.sr1foot.android;', '',

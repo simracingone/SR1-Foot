@@ -23,7 +23,24 @@ public final class TacticalLayoutTest {
         check(sparse.get(6).equals("2-0"),"A saved defender moved into attack");
         List<String> legacy=TacticalLayout.savedKeys("4-3-3",new LinkedHashSet<>(Arrays.asList("legacy-slot")));
         check(legacy.contains("legacy-slot"),"Legacy historical slot disappeared");
+        check("slot-6".equals(TacticalLayout.editedKey(sparse,6,true)),"Changing system lost a defender in a row-based slot");
+        check("2-0".equals(TacticalLayout.editedKey(sparse,6,false)),"Saving without changing system rewrote a historical key");
+        check("legacy-slot".equals(TacticalLayout.editedKey(legacy,11,true)),"Changing system dropped an extra historical slot");
         check(TacticalLayout.index("unsupported")==0,"Unknown formation fallback missing");
+        List<String> starters=Arrays.asList("a","b","");
+        List<String> bench=new java.util.ArrayList<>(Arrays.asList("c"));
+        check(TacticalLayout.movePlayer(starters,bench,"a",1)
+            &&starters.equals(Arrays.asList("b","a","")),"Occupied positions must swap");
+        check(TacticalLayout.movePlayer(starters,bench,"a",2)
+            &&starters.equals(Arrays.asList("b","","a")),"Vacant position must accept a starter");
+        check(TacticalLayout.movePlayer(starters,bench,"c",0)
+            &&starters.get(0).equals("c")&&bench.equals(Arrays.asList("b")),"Bench replacement must retain the outgoing starter");
+        check(TacticalLayout.movePlayer(starters,bench,"a",-1)
+            &&starters.get(2).isEmpty()&&bench.equals(Arrays.asList("b","a")),"Bench drop must clear the field position");
+        check(!TacticalLayout.movePlayer(starters,bench,"a",-1)
+            &&!TacticalLayout.movePlayer(starters,bench,"c",0),"Dropping in place must be a no-op");
+        check(TacticalLayout.movePlayer(starters,bench,"d",1)
+            &&starters.get(1).equals("d"),"Roster player must fill a vacant position");
         System.out.println("14 systems verified; native, sparse and legacy historical slots preserved.");
     }
 }

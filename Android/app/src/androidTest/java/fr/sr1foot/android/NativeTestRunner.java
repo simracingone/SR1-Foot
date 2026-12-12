@@ -66,13 +66,65 @@ public final class NativeTestRunner extends Instrumentation {
             copy.undoEvent(match);match=copy.find("matches","match");check(copy.stats(copy.find("players","p2")).get("assists")==0,"Undo did not invalidate stats");
             copy.undoEvent(match);match=copy.find("matches","match");check(copy.events(match).size()==1,"Undo failed to restore original event set");check(match.optInt("homeScore")==2,"Undo changed historical result");
             copy.editEvent(match,action,"",true);match=copy.find("matches","match");check(match.optInt("homeScore")==3,"Explicit score update failed");copy.undoEvent(match);check(copy.find("matches","match").optInt("homeScore")==2,"Undo failed to restore explicit score");
+            match=copy.find("matches","match");copy.editEvent(match,linked,"",true);match=copy.find("matches","match");
+            check(match.optInt("homeScore")==3&&copy.stats(copy.find("players","p2")).get("assists")==1,"One goal must update the score and its assist together");
+            copy.undoEvent(match);match=copy.find("matches","match");
+            check(match.optInt("homeScore")==2&&copy.stats(copy.find("players","p2")).get("assists")==0,"One undo must remove both the goal and its assist");
+            JSONObject change=Store.object("id","injury-sub","type","substitution","clubId","club","playerId","p2","relatedPlayerId","p1");
+            Store.put(change,"injuryRelated",true);
+            copy.editEvent(match,change,"",false);match=copy.find("matches","match");
+            check(copy.stats(copy.find("players","p1")).get("injuries")==1,"Injury replacement must credit the outgoing player");
+            JSONObject recovered=Store.cloneObject(copy.find("players","p1"));
+            Store.put(recovered,"availabilityByTeam",new JSONObject().put("team",new JSONObject().put("status","available")));
+            check(copy.selectableForFormation(recovered),"A recovered player was excluded because of a past injury");
+            recovered.getJSONObject("availabilityByTeam").getJSONObject("team").put("status","suspended");
+            check(!copy.selectableForFormation(recovered),"A suspended player was offered for the composition");
+            copy.undoEvent(match);
+            check(copy.stats(copy.find("players","p1")).get("injuries")==0,"Undo must remove the linked injury");
             check(formation.equals(copy.find("formations","formation").toString()),"Editing facts changed a saved formation");
+            JSONObject revisedFormation=Store.cloneObject(copy.find("formations","formation"));
+            Store.put(revisedFormation,"participantIds",new JSONArray().put("p3"));
+            copy.saveComposition(revisedFormation);
+            check("p0".equals(copy.find("matches","match").getJSONArray("participantIds").optString(0)),"Editing composition replaced the played match participants");
         });
         test("allNativeModulesRender",()->{
             Intent intent=new Intent(getTargetContext(),MainActivity.class);intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);activity=(MainActivity)startActivitySync(intent);
             Field field=MainActivity.class.getDeclaredField("db");field.setAccessible(true);field.set(activity,store);Method navigate=MainActivity.class.getDeclaredMethod("navigate",int.class);navigate.setAccessible(true);
+            Store selectionStore=isolated();selectionStore.importBackup(store.export());
+            JSONObject prepared=Store.cloneObject(selectionStore.find("formations","formation"));
+            Store.put(prepared,"assignments",new JSONObject());
+            Store.put(prepared,"benchIds",new JSONArray().put("p1").put("p1").put("ghost"));
+            selectionStore.save("formations",prepared);
+            field.set(activity,selectionStore);
+            try{
+                Method lineup=MainActivity.class.getDeclaredMethod("lineupFor",JSONObject.class);lineup.setAccessible(true);
+                JSONObject sheet=(JSONObject)lineup.invoke(activity,selectionStore.find("matches","match"));
+                check(sheet.getJSONArray("starters").length()==0,"Bench or historical participants became starters");
+                check(sheet.getJSONArray("bench").toString().equals(new JSONArray().put("p1").toString()),"Bench contained duplicates or missing players");
+            }finally{field.set(activity,store);}
             Field modules=MainActivity.class.getDeclaredField("MODULES");modules.setAccessible(true);check(((String[])modules.get(null)).length==10,"The approved ten-module scope changed");
-            for(int i:new int[]{0,1,2,3,4,5,6,7,8,9,11}){final int screen=i;final Throwable[] error={null};runOnMainSync(()->{try{navigate.invoke(activity,screen);if(screen==0){Field body=MainActivity.class.getDeclaredField("body");body.setAccessible(true);android.widget.LinearLayout content=(android.widget.LinearLayout)body.get(activity);android.widget.GridLayout grid=null;for(int n=0;n<content.getChildCount();n++)if(content.getChildAt(n) instanceof android.widget.GridLayout)grid=(android.widget.GridLayout)content.getChildAt(n);check(grid!=null&&grid.getColumnCount()==2&&grid.getChildCount()==10,"Home must have ten modules in two columns");}}catch(Throwable e){error[0]=e;}});if(error[0]!=null)throw new AssertionError("Screen "+screen,error[0]);waitForIdleSync();}
+            for(int screen:new int[]{0,1,2,3,4,5,6,7,8,9,11}){
+                final Throwable[] error={null};
+                runOnMainSync(()->{
+                    try{
+                        navigate.invoke(activity,screen);
+                        if(screen==0){
+                            Field body=MainActivity.class.getDeclaredField("body");
+                            body.setAccessible(true);
+                            android.widget.LinearLayout content=(android.widget.LinearLayout)body.get(activity);
+                            android.widget.GridLayout grid=null;
+                            for(int n=0;n<content.getChildCount();n++){
+                                if(content.getChildAt(n) instanceof android.widget.GridLayout)grid=(android.widget.GridLayout)content.getChildAt(n);
+                            }
+                            int width=activity.getResources().getConfiguration().screenWidthDp;
+                            int columns=width>=840?5:width>=600?4:2;
+                            check(grid!=null&&grid.getColumnCount()==columns&&grid.getChildCount()==10,"Home must fit all ten modules to the available width");
+                        }
+                    }catch(Throwable failure){error[0]=failure;}
+                });
+                if(error[0]!=null)throw new AssertionError("Screen "+screen,error[0]);
+                waitForIdleSync();
+            }
         });
         test("portraitPhotosKeepVerticalAspect",()->{
             Method portrait=MainActivity.class.getDeclaredMethod("portrait",JSONObject.class,int.class);portrait.setAccessible(true);final Throwable[] error={null};
@@ -93,7 +145,7 @@ public final class NativeTestRunner extends Instrumentation {
             try(java.io.InputStream in=new java.io.FileInputStream(source)){bytes=Store.readStream(in,64*1024*1024);}
             byte[] digest=java.security.MessageDigest.getInstance("SHA-256").digest(bytes);StringBuilder hash=new StringBuilder();for(byte b:digest)hash.append(String.format(java.util.Locale.ROOT,"%02x",b&255));
             check(hash.toString().equals(arguments.getString("expectedSha256")),"Transfer checksum mismatch");
-            JSONObject bundle=new JSONObject(new String(bytes,java.nio.charset.StandardCharsets.UTF_8)),incoming=bundle.getJSONObject("data");Store target=new Store(getTargetContext());String backup=target.mergePcBackup(bundle.toString());
+            JSONObject bundle=new JSONObject(new String(bytes,java.nio.charset.StandardCharsets.UTF_8)),incoming=bundle.getJSONObject("data");Store target=new Store(getTargetContext());String backup=target.mergePcBackup(bundle);
             JSONObject counts=new JSONObject();
             for(String key:Store.COLLECTIONS){java.util.List<JSONObject> sourceRecords=Store.list(incoming.optJSONArray(key));for(JSONObject record:sourceRecords){JSONObject imported=target.find(key,record.optString("id"));check(imported!=null&&record.toString().equals(imported.toString()),"Record mismatch: "+key);}Store.put(counts,key,sourceRecords.size());}
             int images=0;for(JSONObject asset:Store.list(bundle.optJSONArray("assets"))){check(asset.optString("base64").equals(target.imageData(asset.optString("path"))),"Image mismatch");images++;}

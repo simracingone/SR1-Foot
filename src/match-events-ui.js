@@ -201,7 +201,7 @@ function factsSummary(match) {
     <p>Pour chaque action, le total retenu est le plus élevé entre ce bilan et la chronologie.</p>
     ${select('factsSummaryPlayer', 'Joueur', options, factsSummaryPlayerId)}
     ${factsSummaryPlayerId ? `<form id="facts-summary-form"><div class="facts-summary-fields">
-      ${futMetricFields.map(([key, title, icon]) => field(key, `${icon} ${title}`, saved[key] ?? '', 'number', key === 'coachAdjustment' ? 'min="-5" max="5" placeholder="0"' : 'min="0" max="999" placeholder="0"')).join('')}
+      ${ratingMetricFields.map(([key, title, icon]) => field(key, `${icon} ${title}`, saved[key] ?? '', 'number', key === 'coachAdjustment' ? 'min="-5" max="5" placeholder="0"' : 'min="0" max="999" placeholder="0"')).join('')}
       ${keeper ? field('keeperWon', '🧤 Duels du gardien gagnés', duels?.won ?? '', 'number', 'min="0" max="999" placeholder="0"') + field('keeperLost', '🧤 Duels du gardien perdus', duels?.lost ?? '', 'number', 'min="0" max="999" placeholder="0"') : ''}
       </div><button class="btn-primary" type="submit">Enregistrer le bilan</button></form>` : ''}
     </details>`;
@@ -217,6 +217,7 @@ function factsPage() {
   if (!match) return `${heading}<section class="panel facts-empty">Crée une rencontre pour ouvrir sa chronologie.</section>`;
   if (match.id !== factsMatchId) factsSelectMatch(match.id);
   const modes = factsViewTabs();
+  if (match.forfeitSide && factsView !== 'live') return `${heading}${modes}<section class="panel facts-empty"><p>${matchForfeitLabel(match)}</p><button class="btn-secondary" data-edit="match:${esc(match.id)}">Modifier la rencontre</button></section>`;
   if (factsView === 'live') return `${heading}<div class="facts-page"><div class="facts-live-mount" aria-label="Faits de match en direct"></div></div>`;
   const events = matchTimeline(match);
   const editingEvent = events.find(event => event.id === factsEditingId) || factsQuickDraft;
@@ -411,7 +412,7 @@ content.addEventListener('submit', async event => {
     } else {
       const values = Object.fromEntries(new FormData(form));
       const playerId = factsSummaryPlayerId;
-      const summary = Object.fromEntries(futMetricFields.map(([key]) => [key, Number(values[key]) || 0]));
+      const summary = Object.fromEntries(ratingMetricFields.map(([key]) => [key, Number(values[key]) || 0]));
       const performanceEvents = (match.performanceEvents || []).filter(item => item.playerId !== playerId);
       if (Object.values(summary).some(Boolean)) performanceEvents.push({ playerId, ...summary });
       const keeperDuels = (match.keeperDuels || []).filter(item => item.keeperId !== playerId);

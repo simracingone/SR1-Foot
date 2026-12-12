@@ -1,68 +1,53 @@
-# SR1 Foot — Gestion football
+# SR1 Foot
 
-© 2026 Philippe Mourier. Tous droits réservés.
+**Préparez vos matchs et suivez votre équipe toute la saison.**
 
-SR1 Foot est une application Windows locale destinée aux entraîneurs et responsables de club. Elle permet de gérer plusieurs clubs, plusieurs équipes, les saisons, les joueurs, les rencontres, les compositions et les statistiques.
+SR1 Foot réunit l’effectif, les compositions, les résultats et les statistiques dans une application Windows pensée pour les entraîneurs et les responsables de clubs de football amateur.
 
-SR1 Foot est gratuit. Téléchargez la dernière version dans [Releases sur GitHub](https://github.com/simracingone/SR1-Foot/releases/latest).
+[**Télécharger SR1 Foot 1.3.2 pour Windows**](https://github.com/simracingone/SR1FOOT/releases/download/v1.3.2/SR1FOOT-Windows-v1.3.2.zip) · [Voir les nouveautés](CHANGELOG.md) · [Lire le mode d’emploi](UTILISATION.md)
 
-L’application est développée avec Electron, HTML, CSS et JavaScript. Elle fonctionne hors ligne après l’installation initiale et conserve les données sur l’ordinateur ou la clé USB de l’utilisateur.
+![Une équipe de football amateur écoute son entraîneur au bord du terrain](docs/presentation/football-amateur.webp)
 
-## Démarrage rapide
+**Gratuit · Windows 10 et 11 · Hors connexion après l’installation**
 
-1. Téléchargez puis décompressez le projet.
-2. Double-cliquez sur `installer.bat`.
-3. Lorsque l’installation est terminée, lancez `demarrer.bat`.
+## Avant, pendant et après le match
 
-Consultez le [guide d’installation](INSTALLATION.md) pour les instructions détaillées et le [mode d’emploi](UTILISATION.md) pour apprendre à utiliser chaque module.
+| Avant le match | Au bord du terrain | Après le match |
+| --- | --- | --- |
+| Préparez le calendrier, sélectionnez les joueurs disponibles et placez les titulaires et les remplaçants sur le terrain. | Démarrez le chronomètre et ajoutez les buts, passes, cartons et remplacements dans la chronologie. Un mode tactile est disponible sur tablette Windows. | Retrouvez les résultats et les statistiques des joueurs et gardiens. Créez des bilans, des compositions ou des cartes joueurs à partager en PDF ou PNG selon le modèle. |
 
-## Fonctionnalités principales
+## L’application en images
 
-- Tableau de bord par équipe et par saison ;
-- fiches clubs et gestion de plusieurs équipes par club ;
-- effectif classé par postes FIFA, avec photos et statistiques manuelles ;
-- calendrier des rencontres et chronologie des faits de match ;
-- statistiques des joueurs et gardiens, forme récente et classements ;
-- formations tactiques par glisser-déposer avec banc de touche ;
-- équipe type calculée depuis les performances ;
-- cartes FUT avec notes par poste et export PNG ;
-- Studio graphique pour les exports PDF et PNG ;
-- transfert manuel des données et images entre deux installations.
+**Tableau de bord** · Retrouvez le prochain match, les derniers résultats et les chiffres de l’équipe sélectionnée.
 
-## Version mobile téléphone/tablette
+[![Tableau de bord de SR1 Foot avec le prochain match et les derniers résultats d’une équipe fictive](docs/presentation/tableau-de-bord.webp)](docs/presentation/tableau-de-bord.webp)
 
-La version mobile est séparée de l’application PC et se limite à la préparation d’effectif et aux **faits de match** : choix de l’équipe, saisie tactile des événements, score, chronologie et export de la fiche. Elle ne remplace pas les modules PC de statistiques, classements, formations ou studio graphique.
+| Formation | Faits de match |
+| --- | --- |
+| [![Terrains et joueurs fictifs dans le module Formation](docs/presentation/composition.webp)](docs/presentation/composition.webp) | [![Commandes du match et chronologie dans le module Faits de match](docs/presentation/faits-de-match.webp)](docs/presentation/faits-de-match.webp) |
+| Placez votre onze par glisser-déposer et préparez le banc. | Saisissez les actions en direct ou complétez la feuille après le match. |
 
-Depuis SR1 Foot PC, ouvrez **Paramètres → Exporter pour le téléphone** pour créer un paquet `.sr1mobile.json`. La fiche `.sr1match.json` exportée après le match est destinée à être réimportée dans la rencontre PC correspondante. Consultez [le guide mobile](PWA/README.md) pour le détail.
+*La photo d’ambiance est générée. Les captures montrent l’application avec des données fictives.*
 
-## Données privées
+## Bien démarrer
 
-Au premier lancement, SR1 Foot crée localement les dossiers nécessaires. Les fiches, photos de joueurs, sauvegardes et données sportives restent sur votre appareil.
+1. Téléchargez et décompressez l’archive Windows.
+2. Lancez `installer.bat` pour installer les composants nécessaires.
+3. Lancez `demarrer.bat`, puis créez votre club et votre équipe dans **Clubs & équipes**.
 
-## Sauvegardes et installation manuelle
+[Guide d’installation et de mise à jour](INSTALLATION.md) · [Mode d’emploi complet](UTILISATION.md)
 
-Le bouton **Centre activité** de la barre supérieure regroupe les informations importantes de l’application. Les notifications restent enregistrées uniquement sur l’appareil.
+## Gérez plusieurs équipes, gardez vos données chez vous
 
-La sauvegarde manuelle se crée en un clic dans `sauvegarde/manuelles`. SR1 Foot choisit le nom, contrôle l’espace libre et affiche les anciennes copies dans un historique nettoyable. Un rappel est proposé après sept jours, mais aucune sauvegarde n’est créée sans action de l’utilisateur.
+Chargez le club, l’équipe et la rencontre en haut de la fenêtre. Chaque équipe retrouve ses joueurs, ses saisons et ses statistiques. Depuis **Paramètres**, vous pouvez créer une sauvegarde complète, transférer vos données vers une autre installation et personnaliser l’affichage.
 
-Les mises à jour se téléchargent manuellement depuis les [releases GitHub](https://github.com/simracingone/SR1-Foot/releases). Créez une sauvegarde locale avant de remplacer les fichiers du programme.
+Les fiches, photos de joueurs et sauvegardes sont stockées sur votre ordinateur ou votre clé USB.
 
-## Documentation technique
+<details>
+<summary>Code source et licence</summary>
 
-- [Architecture du projet](ARCHITECTURE.md)
-- [Installation](INSTALLATION.md)
-- [Mode d’emploi](UTILISATION.md)
-- [Licence propriétaire](LICENSE)
+SR1 Foot utilise Electron, HTML, CSS et JavaScript. Pour le lancer depuis le code source avec Node.js 22, utilisez `npm install` puis `npm start`.
 
-## Développement
+SR1 Foot est créé par **Philippe Mourier**. Le code et les créations originales du projet sont disponibles sous [CC BY-NC 4.0](LICENSE). Les composants tiers conservent leurs licences. [Architecture du projet](ARCHITECTURE.md)
 
-```powershell
-npm install
-npm start
-```
-
-Node.js 22 est recommandé. Les dépendances ne sont jamais enregistrées dans Git.
-
-## Droits
-
-Copyright © 2026 Philippe Mourier. Tous droits réservés. Consultez le fichier [LICENSE](LICENSE) avant toute copie, redistribution ou modification.
+</details>

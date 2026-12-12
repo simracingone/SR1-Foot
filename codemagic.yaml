@@ -5,22 +5,23 @@ workflows:
     instance_type: mac_mini_m2
     environment:
       vars:
-        XCODE_WORKSPACE: PWA/ios/App/App.xcworkspace
+        XCODE_WORKSPACE: iOS/native/App/App.xcworkspace
         XCODE_SCHEME: App
     scripts:
       - name: Installer les dépendances mobiles
         script: |
-          cd PWA
+          cd iOS
           npm ci
-          npx cap sync ios
+          npm run sync:ios
       - name: Compiler sans signature Apple
         script: |
           set -e
           mkdir -p "$CM_BUILD_DIR/build/ios"
           xcodebuild -workspace "$CM_BUILD_DIR/$XCODE_WORKSPACE" -scheme "$XCODE_SCHEME" -configuration Release -sdk iphoneos -archivePath "$CM_BUILD_DIR/build/ios/SR1-Foot-Mobile.xcarchive" archive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
-          APP_PATH=$(find "$CM_BUILD_DIR/build/ios/SR1-Foot-Mobile.xcarchive/Products/Applications" -name '*.app' -maxdepth 1 -type d | head -n 1)
+          set -- "$CM_BUILD_DIR/build/ios/SR1-Foot-Mobile.xcarchive/Products/Applications/"*.app
+          test "$#" -eq 1 && test -d "$1"
           mkdir -p "$CM_BUILD_DIR/build/ios/Payload"
-          cp -R "$APP_PATH" "$CM_BUILD_DIR/build/ios/Payload/SR1 Foot.app"
+          cp -R "$1" "$CM_BUILD_DIR/build/ios/Payload/SR1 Foot.app"
           cd "$CM_BUILD_DIR/build/ios"
           zip -r SR1-Foot-Mobile-unsigned.ipa Payload
     artifacts:

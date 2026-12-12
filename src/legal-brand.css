@@ -1,12 +1,12 @@
 /* Identité visuelle et informations légales de SR1 Foot. */
-.side-version small{display:inline-block;margin-top:5px;color:#8491a6;font-size:8px;font-weight:650;letter-spacing:.035em;line-height:1.35}
+.side-version small{display:inline-block;margin-top:5px;color:#8491a6;font-size:11px;font-weight:650;letter-spacing:.035em;line-height:1.35}
 .settings-legal-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
 .settings-page-card{min-width:0;padding:22px}
 .legal-card{display:flex;align-items:flex-start;gap:15px;overflow:hidden;position:relative;background:linear-gradient(135deg,#f8faff 0%,#fff 58%,#fff3f6 100%)}
 .legal-card::after{content:"SR1";position:absolute;right:12px;bottom:-19px;color:#8b153814;font-size:74px;font-weight:900;letter-spacing:-.08em;pointer-events:none}
 .legal-card>span{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border-radius:14px;background:linear-gradient(145deg,#8b1538,#c82f59);color:#fff;box-shadow:0 9px 22px #8b15382b;font-size:23px}
 .legal-card>div{position:relative;z-index:1;min-width:0}
-.legal-card small{color:#7a879b;font-size:10px;font-weight:800;letter-spacing:.08em}
+.legal-card small{color:#7a879b;font-size:11px;font-weight:800;letter-spacing:.08em}
 .legal-card h2{margin:4px 0 6px;color:#172a48;font-size:22px}
 .legal-card p{margin:0;color:#405573;font-size:14px}
 .legal-card .legal-note{margin-top:8px;color:#7b889b;font-size:12px}

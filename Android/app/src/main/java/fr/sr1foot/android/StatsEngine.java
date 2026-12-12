@@ -34,7 +34,10 @@ public final class StatsEngine {
             }
             if(!related.isEmpty()&&!related.equals(id)){
                 if(definition.mode.equals("assist"))add(player(result,related),"assists",1);
-                if(definition.mode.equals("substitution"))add(player(result,related),"substitutionsOut",1);
+                if(definition.mode.equals("substitution")){
+                    add(player(result,related),"substitutionsOut",1);
+                    if(Boolean.TRUE.equals(event.get("injuryRelated")))add(player(result,related),"injuries",1);
+                }
             }
         }
         for(Object value:list(match.get("performanceEvents"))){Map<String,Object> record=map(value);String id=str(record.get("playerId"));if(id.isEmpty())continue;Map<String,Integer> totals=player(result,id);for(String field:PcReference.PERFORMANCE){int n=num(record.get(field));totals.put(field,field.equals("coachAdjustment")?n:Math.max(totals.getOrDefault(field,0),n));}}
@@ -68,6 +71,8 @@ public final class StatsEngine {
         for(String key:baseline.keySet())result.put(key,num(baseline.get(key)));
         String through=str(map(p.get("manualStatsThroughByTeam")).get(team)),id=str(p.get("id"));
         for(Map<String,Object> match:matches){
+            String forfeitSide = str(match.get("forfeitSide"));
+            if ("home".equals(forfeitSide) || "away".equals(forfeitSide)) continue;
             if(!"played".equals(str(match.get("status")))||!"Championnat".equals(str(match.get("competition")))||!validScore(match.get("homeScore"))||!validScore(match.get("awayScore")))continue;
             Map<String,Integer> metrics=metrics(match,club).get(id);if(metrics==null)continue;
             Map<String,Integer> delta=new LinkedHashMap<>(metrics);Map<String,Integer> time=playingTime(match,club);

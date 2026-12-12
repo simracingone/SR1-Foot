@@ -359,7 +359,8 @@ ipcMain.handle('backup:apply', (event, { token, mode } = {}) => inDataQueue(asyn
     if (mode === 'replace') nextData[key] = bundle.data[key];
     else if (key === 'settings') {
       const currentSettings = await readCollection(key);
-      nextData[key] = [{ ...(currentSettings[0] || {}), ...(bundle.data[key][0] || {}) }];
+      const current = currentSettings[0] || {}, incoming = bundle.data[key][0] || {};
+      nextData[key] = [{ ...current, ...incoming }];
     } else nextData[key] = mergeRecords(await readCollection(key), bundle.data[key]);
   }
   for (const asset of bundle.assets) {
@@ -443,6 +444,7 @@ function openWindow(mode) {
   const win = new BrowserWindow({
     width: tablet ? 1280 : 1440, height: tablet ? 800 : 920, minWidth: tablet ? 560 : 760, minHeight: 500,
     autoHideMenuBar: tablet,
+    icon: path.join(projectRoot, 'src', 'assets', 'sr1foot-logo.png'),
     backgroundColor: tablet ? '#f6f9fc' : '#f4f6fa',
     title: tablet ? 'SR1 Foot > Tablette mode' : 'SR1 Foot — Gestion football',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false }
@@ -455,10 +457,11 @@ function openWindow(mode) {
 
 const launchMode = process.argv.includes('--fdm') ? 'fdm' : 'main';
 const originalProfile = app.getPath('userData');
-const installationId = crypto.createHash('sha256').update(process.platform === 'win32' ? projectRoot.toLowerCase() : projectRoot).digest('hex').slice(0, 20);
-const lockDirectory = path.join(originalProfile, 'installations', installationId);
+// Le profil Electron global peut rester verrouillé par une ancienne copie
+// installée ailleurs. Utiliser un profil de lancement propre au projet évite
+// qu'une autre installation empêche SR1FOOT de démarrer.
+const lockDirectory = path.join(projectRoot, '.runtime', 'pc-profile');
 mkdirSync(lockDirectory, { recursive: true });
-// Key the process lock by the data directory and retain the existing Chromium profile.
 app.setPath('userData', lockDirectory);
 const acquiredLock = app.requestSingleInstanceLock({ mode: launchMode });
 app.setPath('userData', originalProfile);

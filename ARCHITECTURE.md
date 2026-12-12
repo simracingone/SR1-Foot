@@ -4,12 +4,8 @@ L’application reste entièrement locale. Les données sont enregistrées en JS
 
 ## Application mobile
 
-Le dossier `PWA/` est une application séparée, conçue pour le téléphone et la tablette. Elle ne reprend pas toute l’interface PC : son périmètre est la préparation de l’effectif et la saisie des faits de match hors connexion.
+Le [projet mobile de la version 1.3.0](https://github.com/simracingone/SR1FOOT/tree/v1.3.0/PWA) couvre la préparation de l’effectif et la saisie des faits de match hors connexion. Le PC échange avec lui au moyen de deux fichiers.
 
-- `PWA/app.js` : préparation des équipes et joueurs, écran de match direct, actions tactiles, chronologie et export de fiche ;
-- `PWA/styles.css` : interface sombre inspirée du mode tablette ;
-- `PWA/ios/` : projet natif iOS Capacitor ;
-- `codemagic.yaml` : workflow de compilation iOS dans le cloud ;
 - `.sr1mobile.json` : paquet PC → mobile avec identifiants et assets ;
 - `.sr1match.json` : fiche mobile → PC avec événements et score.
 
@@ -18,7 +14,7 @@ L’application PC reste la source de référence. Le mobile reçoit les donnée
 ## Modules principaux
 
 - `src/renderer.js` : état général, navigation, formulaires communs et tableau de bord.
-- `src/player-positions.js` : référentiel des postes FIFA, conversion des anciens postes et compatibilités.
+- `src/player-positions.js` : référentiel des postes de football, conversion des anciens postes et compatibilités.
 - `src/team-model.js` : relation clubs, équipes et joueurs multi-équipes.
 - `src/club-team-page.js` : gestion, recherche, tri et chargement des clubs et équipes.
 - `src/club-team-page.css` : présentation du module et sélecteur supérieur.
@@ -29,12 +25,12 @@ L’application PC reste la source de référence. Le mobile reçoit les donnée
 - `src/formation-design.css` : habillage du terrain, des compositions et des aperçus du Studio.
 - `src/legal-brand.css` : identité SR1 Foot et présentation des informations légales.
 - `src/best-team.js` : calcul de l’équipe type.
-- `src/fut-cards.js` gère les notes FUT et l’export PNG.
+- `src/rating-cards.js` gère les notes des joueurs et l’export PNG.
 - `src/match-events.js` et `src/match-events-ui.js` gèrent le catalogue, la chronologie et les statistiques issues des faits de match.
 - `src/studio-stats.js` génère les affiches de statistiques au format portrait.
 - `fdm.bat` ouvre la fenêtre tactile `src/fdm.html`. Elle partage le processus Electron et les collections de cette installation avec l’application principale.
 - `src/match-live.js` applique les actions, le chronomètre, la feuille de match et l’annulation aux rencontres existantes. Le temps de jeu est calculé à partir des titulaires, des entrées, des sorties et du chronomètre arrêté.
-- `src/fut-cards.css` : cartes Bronze, Argent, Or et Spéciale, formulaire de performance et mise en page.
+- `src/rating-cards.css` : cartes Bronze, Argent, Or et Spéciale, formulaire de performance et mise en page.
 - `src/stats-plus.js` : classements, connexions et forme des joueurs.
 - `src/standings.js` : classement manuel et calculé pour chaque équipe et saison.
 - `src/standings.css` : tableau de classement, séries de résultats et saisie compacte.

@@ -109,7 +109,7 @@ function fdmOption(id, value, selected) {
 
 function fdmFixtureLabel(match) {
   const date = match.date ? new Date(`${match.date}T12:00:00`).toLocaleDateString('fr-FR') : 'Sans date';
-  return `${date} · ${fdmClub(match.homeClubId)} – ${fdmClub(match.awayClubId)}${match.status === 'played' ? ' · Terminé' : ''}`;
+  return `${date} · ${fdmClub(match.homeClubId)} – ${fdmClub(match.awayClubId)}${match.forfeitSide ? ' · ' + matchForfeitLabel(match) : match.status === 'played' ? ' · Terminé' : ''}`;
 }
 
 function fdmPhoto(player) {
@@ -276,6 +276,10 @@ function fdmRender() {
     fdmContent.innerHTML = `${picker}<main class="fdm-empty">Crée une rencontre dans SR1 Foot pour l’ouvrir ici.</main>`;
     return;
   }
+  if (match.forfeitSide) {
+    fdmContent.innerHTML = `${picker}<main class="fdm-empty">${fdmEmbedded ? factsViewTabs() + matchPicker : ''}${matchForfeitLabel(match)}</main>`;
+    return;
+  }
   const ended = match.status === 'played', stopped = liveClockFor(match).phase === 'ended';
   const clock = liveClockFor(match), lineup = fdmLineup(match);
   const progress = match.liveStarted ? liveLineupProgress({ ...match, liveLineup: lineup }, team.clubId)
@@ -296,7 +300,8 @@ function fdmRender() {
   const season = fdmData.seasons.find(item => item.id === match.seasonId)?.name;
   const isLocked = match.liveStarted || ended || fdmPending;
 
-  const clockMarkup = `<div class="fdm-clock"><span data-clock-value>${fdmClockText(liveDisplaySeconds(clock))}</span><small>${ended || stopped ? 'Terminé' : clock.phase === 'break' ? 'Mi-temps' : clock.phase === 'second' ? '2e mi-temps' : '1re mi-temps'}</small></div>`;
+  const clockFinished = ended || stopped;
+  const clockMarkup = `<div class="fdm-clock${clockFinished ? ' is-finished' : ''}"><span data-clock-value>${clockFinished ? '90:00' : fdmClockText(liveDisplaySeconds(clock))}</span><small>${clockFinished ? 'Terminé' : clock.phase === 'break' ? 'Mi-temps' : clock.phase === 'second' ? '2e mi-temps' : '1re mi-temps'}</small></div>`;
   const clockControls = `<div class="fdm-clock-actions">
         <button class="fdm-btn primary" data-control="clock" aria-label="${fdmEsc(clockLabel)}" ${ended || stopped || fdmPending || !lineup.starters.length ? 'disabled' : ''}><b class="fdm-control-symbol">▶</b>${clockLabel}</button>
         <button class="fdm-btn" data-control="half" aria-label="Mi-temps" ${blocked || clock.phase !== 'first' ? 'disabled' : ''}><b class="fdm-control-symbol">◐</b>Mi-temps</button>
@@ -584,7 +589,7 @@ setInterval(() => {
   const clock = liveClockFor(match);
   if (clock.startedAt === null) return;
   const clockNode = fdmContent.querySelector('[data-clock-value]');
-  if (clockNode) clockNode.textContent = fdmClockText(liveDisplaySeconds(clock));
+  if (clockNode && match.status !== 'played') clockNode.textContent = fdmClockText(liveDisplaySeconds(clock));
   const timeline = fdmContent.querySelector('[data-clock-timeline]');
   const timelineValue = fdmContent.querySelector('[data-clock-timeline-value]');
   if (timeline && document.activeElement !== timeline) timeline.value = String(Math.floor(liveDisplaySeconds(clock) / 60));

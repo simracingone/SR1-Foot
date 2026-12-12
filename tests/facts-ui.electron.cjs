@@ -38,6 +38,19 @@ app.whenReady().then(async()=>{
   win.webContents.on('render-process-gone',(_event,details)=>errors.push('Renderer gone: '+details.reason));
   await win.loadFile(path.join(root,'src','index.html'));
   await until('typeof sharedDataReady!=="undefined"&&sharedDataReady');
+  await ui('page="matches";render();');
+  assert(await ui('return Boolean(document.querySelector(".match-calendar-table .competition-pill.league i"));'));
+  assert.deepEqual(await ui(`
+    const container = document.createElement('div');
+    container.innerHTML = ['Coupe de France', 'Ligue des champions', 'Europa League', 'Coupe'].map(matchCompetitionBadge).join('');
+    return [...container.children].map(badge => [badge.classList[1], badge.lastChild.textContent]);
+  `), [['french-cup', 'Coupe de France'], ['champions', 'Ligue des champions'], ['europa', 'Ligue Europa'], ['cup', 'Coupe à préciser']]);
+  assert(await ui(`
+    const container = document.createElement('div');
+    container.innerHTML = matchForm({competition: 'Coupe régionale'});
+    const input = container.querySelector('[name=competition]');
+    return input.value === 'Coupe régionale' && input.list.querySelector('[value="Coupe de France"]') !== null;
+  `));
   await ui('page="facts";factsSelectMatch("ui-test-match");render();');
   assert.equal(await ui('return document.querySelectorAll(".facts-live-mount .fdm-action").length'),15);
   await click('[data-control="clock"]');await until('fdmCurrent().liveStarted');
@@ -61,16 +74,19 @@ app.whenReady().then(async()=>{
     const overflow=await ui('return document.documentElement.scrollWidth>window.innerWidth+1');assert(!overflow,'Horizontal overflow at '+w);report.push({view:'direct',width:w,horizontalOverflow:overflow});
   }
   await click('[data-control="add-event"]');
-  await capture('formulaire',1440,900);await click('[data-control="close-edit"]');
-  await click('[data-facts-view="editor"]');
-  assert.equal(await ui('return document.querySelectorAll("[name=note]").length'),0);
-  assert.equal(await ui('return document.querySelectorAll(".facts-player-tile").length'),players.length);
-  await capture('saisie-desktop',1920,1080);await capture('saisie-1440',1440,900);await capture('saisie-tablette',1024,768);
-  await ui('document.querySelector("#facts-minute-input").value="58";');await click('[data-facts-player="'+players[0].id+'"][data-facts-actor="playerId"]');
-  await ui('document.querySelector("#facts-event-form").requestSubmit();');await until('!factsSaving');
-  assert.equal(data.matches.find(m=>m.id===match.id).timeline.at(-1).type,'recovery','Editor save without note failed');
-  await click('[data-facts-view="live"]');assert(await ui('return document.querySelectorAll(".fdm-player").length>0'),'Returning to Direct failed');
+  await capture('formulaire',1440,900);
+  await ui('document.querySelector("[data-edit-field=minute]").value="58";'
+    + 'document.querySelector("[data-edit-field=type]").value="recovery";'
+    + 'document.querySelector("[data-edit-field=player]").value=' + JSON.stringify(players[11].id) + ';');
+  await click('[data-control="save-edit"]');
+  const addedAction = data.matches.find(m=>m.id===match.id).timeline.at(-1);
+  assert.equal(addedAction.type,'recovery','Chronology save without a note failed');
+  assert.equal(addedAction.playerId,players[11].id);
+  assert.equal(addedAction.minute,58);
+  assert(await ui('return !document.querySelector(".fdm-edit-dialog") && document.querySelectorAll(".fdm-player").length>0'));
   await ui('page="players";render();page="facts";render();');assert(await ui('return document.querySelectorAll(".fdm-action").length===15'),'Remount failed');
+  await click('[data-control="stop"]');
+  assert(await ui('const clock = document.querySelector("[data-clock-value]"); return clock.textContent === "90:00" && getComputedStyle(clock).color === "rgb(180, 35, 45)";'), 'Finished match clock must display 90:00 in red');
   assert.equal(JSON.stringify(data.formations),originalFormations,'Saved formations changed');
   assert.deepEqual(errors,[],'Renderer errors');
   win.setContentSize(1280,800);
@@ -78,5 +94,5 @@ app.whenReady().then(async()=>{
   assert(await ui('return !fdmEmbedded&&document.querySelectorAll(".fdm-action").length===15'),'Standalone tablet regressed');
   for(const [file,hash]of hashes)assert.equal(crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'),hash,'Original data changed');
   fs.writeFileSync(path.join(output,'report.json'),JSON.stringify({passed:true,checks:['clock','goal and assist','undo twice','substitution','clock correction dialog','editor save without note','main shared data','remount','standalone tablet','saved formations unchanged','source files unchanged'],layouts:report},null,2));
-  console.log('Faits de match: live, editor, remount, standalone and source preservation verified.');win.destroy();app.quit();
+  console.log('Faits de match: live, chronology, remount, standalone and source preservation verified.');win.destroy();app.quit();
 }).catch(error=>{console.error(error);if(win&&!win.isDestroyed())win.destroy();app.exit(1);});
